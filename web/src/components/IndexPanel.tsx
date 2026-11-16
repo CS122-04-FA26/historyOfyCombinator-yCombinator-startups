@@ -42,8 +42,14 @@ export function IndexPanel({
           <Radios<Region> options={REGIONS} value={filters.region} onChange={(v) => onChange({ ...filters, region: v })} />
         </Field>
         <p className="footnote">
-          Source: Kaggle YC directory, snapshot {snapshot}. “Successful” means acquired or public. The dataset has no
-          revenue or funding figures.
+          Data: “Y Combinator Startups Full Directory 2005–2026” by{" "}
+          <a href="https://www.kaggle.com/datasets/alibekmamyrbay/y-combinator-startups-full-directory-20052026">
+            alibekmamyrbay
+          </a>{" "}
+          on Kaggle, snapshot {snapshot}, licensed{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Adapted: derived columns added,
+          the Y Combinator row removed. The adapted data is shared under the same license. “Successful” means acquired
+          or public; there are no revenue or funding figures.
         </p>
       </div>
     </aside>

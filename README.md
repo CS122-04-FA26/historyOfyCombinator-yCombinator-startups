@@ -11,6 +11,11 @@ https://www.kaggle.com/datasets/alibekmamyrbay/y-combinator-startups-full-direct
 
 5,884 companies, 31 columns, one CSV. The CSV is not committed. Download it with the steps below.
 
+**License and attribution.** The dataset is by `alibekmamyrbay` on Kaggle and licensed
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `web/public/data/companies.json`
+is an adapted version (derived columns added, the Y Combinator row removed) and is shared under
+the same CC BY-SA 4.0 license. The code in this repo is under the repo's LICENSE file.
+
 ## Setup
 
 Create the virtual environment:
