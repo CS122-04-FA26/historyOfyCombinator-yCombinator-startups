@@ -262,33 +262,101 @@ a {
   }
 }
 
-/* ---- tabs as section heads ------------------------------------------------------ */
+/* ---- tabs as manila folder tabs ----------------------------------------------------
+   Each tab's shape is a ::before layer tilted back in 3D, which narrows its top edge into
+   a folder-tab trapezoid while the label stays upright. Inactive tabs sit behind in kraft;
+   the active one comes forward in page paper and covers the rule, joining the folder below. */
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2.25rem;
+  align-items: flex-end;
+  overflow-x: clip; /* last resort on tiny screens: trim a tab rather than scroll the page */
+  padding: 0 0.75rem;
   border-bottom: 1px solid var(--ink);
   margin-bottom: 0.5rem;
 }
 
 .tab {
-  font: 500 0.78rem var(--mono);
+  position: relative;
+  z-index: 1;
+  flex: none;
+  font: 500 0.74rem var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--ink-2);
   text-decoration: none;
-  padding: 0.7rem 0 0.6rem;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
+  padding: 0.75rem 1.7rem 0.6rem;
+  margin-right: -0.55rem;
+  transition: color 0.15s, transform 0.2s var(--ease-out);
+}
+
+.tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, #e6dbc5, #dccfb6);
+  border: 1px solid var(--ink);
+  border-bottom: none;
+  border-radius: 7px 7px 0 0;
+  transform: perspective(48px) rotateX(5deg);
+  transform-origin: bottom;
+  transition: background 0.15s;
+}
+
+/* folders further back sit lower in the stack, like a real drawer */
+.tab:nth-child(1) {
+  z-index: 3;
+}
+.tab:nth-child(2) {
+  z-index: 2;
 }
 
 .tab:hover {
-  color: var(--vermilion-ink);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.tab:hover::before {
+  background: linear-gradient(to bottom, #ece2cf, #e2d6be);
 }
 
 .tab[aria-selected="true"] {
+  z-index: 5;
   color: var(--vermilion-ink);
-  border-bottom-color: var(--vermilion);
+  transform: none;
+  margin-bottom: -1px; /* cover the rule so tab and page read as one sheet */
+  padding-bottom: calc(0.6rem + 1px);
+}
+
+.tab[aria-selected="true"]::before {
+  /* reach 2px past the rule; the tilted layer antialiases and would let it show through */
+  bottom: -2px;
+  background: var(--paper);
+  border-top: 3px solid var(--vermilion);
+}
+
+@container main (max-width: 560px) {
+  .tabs {
+    padding: 0 0.25rem;
+  }
+  .tab {
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    padding: 0.65rem 0.75rem 0.5rem;
+    margin-right: -0.35rem;
+  }
+  .tab[aria-selected="true"] {
+    padding-bottom: calc(0.5rem + 1px);
+  }
+}
+
+@container main (max-width: 340px) {
+  .tab {
+    font-size: 0.58rem;
+    letter-spacing: 0;
+    padding-inline: 0.55rem;
+    margin-right: -0.3rem;
+  }
 }
 
 /* ---- sections & text ------------------------------------------------------------ */
