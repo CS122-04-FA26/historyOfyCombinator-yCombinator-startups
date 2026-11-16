@@ -625,22 +625,62 @@ input[type="range"] {
   cursor: grab;
 }
 
-.more {
-  display: block;
-  margin: 1rem auto 0;
-  font: 500 0.72rem var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+/* pager: ← 26–50 of 1,458 · page 2 of 59 → */
+.table-head,
+.table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.table-head .caption {
+  margin: 0.5rem 0;
+}
+
+.table-foot {
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pager-status {
+  font: 400 0.7rem var(--mono);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager-btn {
+  font: 400 1rem/1 var(--mono);
   color: var(--ink);
   background: var(--paper-hi);
   border: 1px solid var(--ink);
-  padding: 0.6rem 1.2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   cursor: pointer;
 }
 
-.more:hover {
+.pager-btn:hover:not(:disabled) {
   background: var(--ink);
   color: var(--paper-hi);
+}
+
+.pager-btn:disabled {
+  border-color: var(--rule);
+  color: var(--rule);
+  cursor: default;
+}
+
+@container main (max-width: 420px) {
+  .pager-page {
+    display: none;
+  }
 }
 
 /* ---- tables ------------------------------------------------------------------------ */

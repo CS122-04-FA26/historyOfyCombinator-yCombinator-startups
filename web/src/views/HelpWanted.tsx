@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { apiUrl, fetchJson, fmtInt, useDebounced, type Company, type CompanyPage, type Params } from "../api";
+import { useEffect, useRef, useState } from "react";
+import { apiUrl, fmtInt, useApi, useDebounced, type Company, type CompanyPage, type Params } from "../api";
 import { DataTable, type Column } from "../charts/DataTable";
 import { Chips, Field, Radios, Section, Switch } from "../components/controls";
 
@@ -11,7 +11,7 @@ const SORTS = {
 type SortLabel = keyof typeof SORTS;
 const SORT_LABELS = Object.keys(SORTS) as SortLabel[];
 
-const PAGE = 50;
+const PAGE = 25;
 
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
@@ -62,7 +62,7 @@ export function HelpWanted({ filters, teamBuckets }: { filters: Params; teamBuck
   const [moreColumns, setMoreColumns] = useState(false);
   const q = useDebounced(query.trim());
 
-  // everything except the page offset; a change here starts the list over
+  // everything except the page offset; a change here goes back to page 1
   const base = apiUrl("/api/companies", {
     ...filters,
     hiring: hiringOnly,
@@ -73,37 +73,44 @@ export function HelpWanted({ filters, teamBuckets }: { filters: Params; teamBuck
     limit: PAGE,
   });
 
-  const [list, setList] = useState<{ base: string; total: number; items: Company[] } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
+  // the page number belongs to one query; a new query starts at page 0
+  const [paging, setPaging] = useState({ base, page: 0 });
+  const page = paging.base === base ? paging.page : 0;
+  const { data, error, loading } = useApi<CompanyPage>(`${base}&offset=${page * PAGE}`);
 
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetchJson<CompanyPage>(base, ctrl.signal).then(
-      (page) => {
-        setList({ base, total: page.total, items: page.items });
-        setError(null);
-      },
-      (e: Error) => e.name !== "AbortError" && setError(e.message),
-    );
-    return () => ctrl.abort();
-  }, [base]);
+  const total = data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / PAGE));
+  const tableRef = useRef<HTMLDivElement>(null);
 
-  const loadMore = async () => {
-    if (!list) return;
-    setLoadingMore(true);
-    try {
-      const page = await fetchJson<CompanyPage>(`${base}&offset=${list.items.length}`);
-      setList((cur) => (cur && cur.base === base ? { ...cur, items: [...cur.items, ...page.items] } : cur));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoadingMore(false);
-    }
+  // step from the latest page (not the last rendered one) so held-down / rapid keys keep going
+  const step = (delta: number) => {
+    setPaging((cur) => {
+      const from = cur.base === base ? cur.page : 0;
+      const to = Math.min(pages - 1, Math.max(0, from + delta));
+      return to === from ? cur : { base, page: to };
+    });
+    // turning the page from the bottom pager: bring the top of the table back into view
+    const top = tableRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollBy({ top: top - 96 });
   };
 
-  const stale = list != null && list.base !== base;
-  const remaining = list ? list.total - list.items.length : 0;
+  // ← / → turn pages, except while typing or using a control that owns the arrow keys
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const el = e.target as HTMLElement;
+      if (el.closest("input, select, textarea, [contenteditable]")) return;
+      e.preventDefault();
+      step(e.key === "ArrowRight" ? 1 : -1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const pager = data && total > PAGE && (
+    <Pager page={page} pages={pages} total={total} onStep={step} busy={loading} />
+  );
 
   return (
     <section>
@@ -133,22 +140,58 @@ export function HelpWanted({ filters, teamBuckets }: { filters: Params; teamBuck
         <Switch label="More columns" checked={moreColumns} onChange={setMoreColumns} />
       </div>
       {error && <p className="empty">Couldn't load companies: {error}</p>}
-      {list && (
-        <>
-          <p className="caption">
-            {fmtInt(list.total)} companies
-            {remaining > 0 && ` · showing ${fmtInt(list.items.length)}`}
-          </p>
-          <div className={stale ? "is-stale" : undefined}>
-            <DataTable columns={moreColumns ? [...BASE_COLUMNS, ...EXTRA_COLUMNS] : BASE_COLUMNS} rows={list.items} />
+      {data && (
+        <div ref={tableRef}>
+          <div className="table-head">
+            <p className="caption">{fmtInt(total)} companies</p>
+            {pager}
           </div>
-          {remaining > 0 && (
-            <button type="button" className="more" onClick={loadMore} disabled={loadingMore || stale}>
-              {loadingMore ? "Loading…" : `Show ${Math.min(PAGE, remaining)} more`}
-            </button>
-          )}
-        </>
+          <div className={loading ? "is-stale" : undefined}>
+            <DataTable columns={moreColumns ? [...BASE_COLUMNS, ...EXTRA_COLUMNS] : BASE_COLUMNS} rows={data.items} />
+          </div>
+          {pager && <div className="table-foot">{pager}</div>}
+        </div>
       )}
     </section>
+  );
+}
+
+function Pager({
+  page,
+  pages,
+  total,
+  onStep,
+  busy,
+}: {
+  page: number;
+  pages: number;
+  total: number;
+  onStep: (delta: number) => void;
+  busy: boolean;
+}) {
+  const first = page * PAGE + 1;
+  const last = Math.min(total, (page + 1) * PAGE);
+  return (
+    <nav className="pager" aria-label="Pages of companies">
+      <button type="button" className="pager-btn" onClick={() => onStep(-1)} disabled={page === 0} aria-label="Previous page">
+        ←
+      </button>
+      <span className="pager-status" aria-live="polite" aria-busy={busy}>
+        {fmtInt(first)}–{fmtInt(last)} of {fmtInt(total)}
+        <span className="pager-page">
+          {" "}
+          · page {page + 1} of {fmtInt(pages)}
+        </span>
+      </span>
+      <button
+        type="button"
+        className="pager-btn"
+        onClick={() => onStep(1)}
+        disabled={page >= pages - 1}
+        aria-label="Next page"
+      >
+        →
+      </button>
+    </nav>
   );
 }
