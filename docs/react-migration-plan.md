@@ -35,8 +35,9 @@ Rough size of the job: 1–2 days for parity with the Streamlit version.
    credit, change notice, share-alike). Credit is on the site and in the README. The static
    JSON is no longer served or committed (it remains in the history of commit `09dc063`).
    Kaggle downloads work without credentials, so nothing needs to be committed for deploys.
-3. **Keep or remove Streamlit** (`src/main.py`, `src/theme.py`, `src/style.css`,
-   `.streamlit/`) once React reaches parity. Still open.
+3. **Keep or remove Streamlit: done, removed.** `src/main.py`, `src/theme.py`, `src/style.css`
+   and `.streamlit/` were deleted once the React + FastAPI version reached parity. They remain
+   in git history if ever needed.
 
 ## Done so far
 
@@ -85,7 +86,6 @@ Rough size of the job: 1–2 days for parity with the Streamlit version.
 - Keyboard arrow-key navigation between tabs (tabs are links, so Tab/Enter already work).
 - A row-detail panel in "Help wanted" showing tags and the long description (not exported
   yet; adding it would roughly double the JSON size).
-- Decide on removing the Streamlit app (open question 3).
 
 ## Stack (installed)
 

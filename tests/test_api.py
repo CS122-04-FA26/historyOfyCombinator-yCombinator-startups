@@ -1,4 +1,4 @@
-"""API tests. Expected numbers were cross-checked against the Streamlit dashboard and pandas.
+"""API tests. Expected numbers were verified directly in pandas.
 
 Run from the repo root: .venv/bin/pytest
 """

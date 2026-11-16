@@ -1,8 +1,6 @@
-# Local development: the API server, tests, the Streamlit app, and the notebook.
+# Local development: the API server, tests, and the notebook.
 -r requirements.txt
 uvicorn>=0.30
 pytest>=8
 httpx2>=2.16.1
-streamlit>=1.40
-plotly>=5.20
 matplotlib>=3.8
