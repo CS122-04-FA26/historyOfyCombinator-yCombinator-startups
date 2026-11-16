@@ -1,0 +1,186 @@
+/* The YC Almanac: a broadsheet for twenty-odd years of batches. */
+:root {
+  --paper: #f2eadb;
+  --paper-deep: #e9dfcb;
+  --ink: #1e1b16;
+  --ink-2: #5a5246;
+  --rule: #cbbfa8;
+  --vermilion: #e2541a;
+  --vermilion-ink: #b8400d;
+  --serif: Gloock, "Times New Roman", serif;
+  --sans: "Schibsted Grotesk", sans-serif;
+  --mono: "Martian Mono", ui-monospace, monospace;
+}
+
+/* ---- paper: warm wash, ledger rules, and grain ---------------------------- */
+.stApp {
+  background:
+    radial-gradient(ellipse 60% 40% at 8% 0%, rgba(226, 84, 26, 0.09), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 100% 100%, rgba(40, 103, 178, 0.06), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(30, 27, 22, 0.035) 31px 32px),
+    var(--paper);
+}
+.stApp::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0.35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stMainBlockContainer"] { padding-top: 2.5rem; max-width: 1280px; }
+
+/* ---- sidebar: the index column -------------------------------------------- */
+[data-testid="stSidebar"] {
+  border-right: 3px double var(--ink);
+}
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.yc-index-title {
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  line-height: 1;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.yc-footnote {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+  border-top: 1px solid var(--rule);
+  padding-top: 0.75rem;
+}
+
+/* ---- masthead ------------------------------------------------------------- */
+.yc-masthead { margin-bottom: 1.75rem; }
+.yc-dateline {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 0.45rem 0;
+}
+.yc-title {
+  font-family: var(--serif);
+  font-size: clamp(3.2rem, 8vw, 6.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 1.1rem 0 0.4rem;
+}
+.yc-title em {
+  font-style: normal;
+  color: var(--vermilion);
+}
+.yc-deck {
+  font-family: var(--sans);
+  font-size: 1.12rem;
+  color: var(--ink-2);
+  max-width: 46rem;
+  margin: 0 0 1rem;
+}
+.yc-rule {
+  height: 6px;
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  transform-origin: left;
+}
+
+/* ---- stat strip: four newspaper columns ----------------------------------- */
+.yc-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 1.5rem;
+}
+.yc-stat {
+  padding: 0.6rem 1.25rem 1rem;
+  border-left: 1px solid var(--rule);
+}
+.yc-stat:first-child { border-left: none; padding-left: 0; }
+.yc-stat-value {
+  font-family: var(--serif);
+  font-size: 3.1rem;
+  line-height: 1.05;
+  color: var(--ink);
+}
+.yc-stat-accent .yc-stat-value { color: var(--vermilion); }
+.yc-stat-label {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* ---- tabs as section heads ------------------------------------------------ */
+.stTabs [role="tablist"] {
+  gap: 2.25rem;
+  border-bottom: 1px solid var(--ink);
+}
+.stTabs [data-testid="stTab"] p {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* section kicker above each tab's headline */
+.yc-kicker {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vermilion-ink);
+  margin: 1.25rem 0 -0.4rem;
+}
+.stApp h2, .stApp h3 { letter-spacing: -0.01em; }
+
+[data-testid="stCaptionContainer"] { font-family: var(--mono); font-size: 0.7rem; }
+[data-testid="stExpander"] details { border-color: var(--rule); background: rgba(242, 234, 219, 0.6); }
+
+/* ---- the one orchestrated entrance --------------------------------------- */
+@keyframes yc-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes yc-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.yc-dateline, .yc-title, .yc-deck, .yc-stat {
+  animation: yc-rise 0.7s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+.yc-dateline { animation-delay: 0ms; }
+.yc-title { animation-delay: 90ms; }
+.yc-deck { animation-delay: 180ms; }
+.yc-rule { animation: yc-draw 0.9s cubic-bezier(0.7, 0, 0.2, 1) 260ms both; }
+.yc-stat:nth-child(1) { animation-delay: 420ms; }
+.yc-stat:nth-child(2) { animation-delay: 500ms; }
+.yc-stat:nth-child(3) { animation-delay: 580ms; }
+.yc-stat:nth-child(4) { animation-delay: 660ms; }
+.stTabs { animation: yc-rise 0.7s cubic-bezier(0.2, 0.7, 0.1, 1) 760ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yc-dateline, .yc-title, .yc-deck, .yc-rule, .yc-stat, .stTabs { animation: none; }
+}
+
+@media (max-width: 800px) {
+  .yc-stats { grid-template-columns: repeat(2, 1fr); }
+  .yc-stat:nth-child(3) { border-left: none; padding-left: 0; }
+}

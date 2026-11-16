@@ -5,7 +5,7 @@ from pathlib import Path
 
 DATASET = "alibekmamyrbay/y-combinator-startups-full-directory-20052026"
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = ROOT / ".env"
 DATA_DIR = ROOT / "data"
 

@@ -71,3 +71,6 @@ temp/
 data/*.csv
 data/*.parquet
 !.env.example
+
+# Playwright MCP screenshots
+.playwright-mcp/
