@@ -19,17 +19,22 @@ a static React app filters it in the browser → deployed on Vercel with no back
 
 Rough size of the job: 1–2 days for parity with the Streamlit version.
 
-## Open questions (decide before or during the work)
+## Open questions and answers
 
-1. **Course requirements.** README says this is a CS122 project. If the course requires the
-   deliverable to be Python, keep the Streamlit app as the graded version and treat React as
-   extra. Check before deleting anything.
-2. **Publishing the data.** Vercel builds from git, and the Kaggle CSV needs credentials to
-   download, so `web/public/data/companies.json` has to be committed for deploys to work.
-   That makes a derived copy of the Kaggle dataset public. Check the dataset's license on
-   Kaggle first.
+1. **Course requirements: answered.** The course only requires the *backend* to be Python.
+   The current React app has no runtime backend (Python only exports JSON offline), which a
+   grader may not count. Proposed: a FastAPI backend (`/api/companies`, `/api/outcomes`,
+   `/api/trends`) reusing `src/yc_data.py`, deployed as Vercel Python functions alongside
+   the React site. **Waiting on the user's go-ahead.**
+2. **Publishing the data: answered.** The dataset is CC BY-SA 4.0, which allows republishing
+   with credit, a change notice, and share-alike. `web/public/data/companies.json` is already
+   committed and public (commit `09dc063` on `origin/main`; the repo is public). Credit was
+   added to the site footnote and README (commit `4ccf0b4`). Note that a static site always
+   serves the whole file to visitors; only a backend avoids that. **Open:** keep the data
+   committed, or download it from Kaggle at build time (needs Kaggle credentials as Vercel
+   env vars).
 3. **Keep or remove Streamlit** (`src/main.py`, `src/theme.py`, `src/style.css`,
-   `.streamlit/`) once React reaches parity.
+   `.streamlit/`) once React reaches parity. Still open.
 
 ## Done so far
 
