@@ -880,3 +880,9 @@ input[type="range"] {
     transition: none !important;
   }
 }
+
+/* previous results stay visible, dimmed, while the API answers a new request */
+.is-stale {
+  opacity: 0.55;
+  transition: opacity 0.2s 0.15s;
+}

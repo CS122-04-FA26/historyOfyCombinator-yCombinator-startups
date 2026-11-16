@@ -1,11 +1,16 @@
-"""Load the YC companies table and add the derived columns the dashboard uses."""
+"""Load the YC companies table and add the derived columns the dashboards and API use."""
+import os
 import sqlite3
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "data" / "yc_startups.db"
+DATA_DIR = ROOT / "data"
+DB_PATH = DATA_DIR / "yc_startups.db"
+
+# public dataset; kagglehub downloads it without credentials. Pinned so numbers don't shift.
+KAGGLE_DATASET = "alibekmamyrbay/y-combinator-startups-full-directory-20052026/versions/1"
 
 # the Kaggle snapshot is dated 2026-05-07; company_age is measured from this year
 SNAPSHOT_YEAR = 2026
@@ -21,13 +26,27 @@ AI_TAGS = {"Artificial Intelligence", "AI", "Generative AI", "Machine Learning",
 INDUSTRY_GROUPS = ["B2B", "Consumer", "Healthcare", "Fintech", "Other"]
 
 
+def read_raw(db_path: Path = DB_PATH) -> pd.DataFrame:
+    """The raw directory table: the local SQLite db, else a local CSV, else a Kaggle download."""
+    if db_path.exists():
+        with sqlite3.connect(db_path) as conn:
+            return pd.read_sql_query("SELECT * FROM yc_companies", conn)
+
+    csvs = sorted(DATA_DIR.glob("yc_companies_*.csv"))
+    if not csvs:
+        if os.environ.get("VERCEL"):
+            # serverless functions can only write to /tmp; must be set before importing kagglehub
+            os.environ.setdefault("KAGGLEHUB_CACHE", "/tmp/kagglehub")
+        import kagglehub  # only needed when there's no local copy (e.g. on Vercel)
+
+        csvs = sorted(Path(kagglehub.dataset_download(KAGGLE_DATASET)).rglob("yc_companies_*.csv"))
+    if not csvs:
+        raise FileNotFoundError(f"No yc_companies_*.csv locally or in Kaggle dataset {KAGGLE_DATASET}")
+    return pd.read_csv(csvs[-1])
+
+
 def load_companies(db_path: Path = DB_PATH) -> pd.DataFrame:
-    if not db_path.exists():
-        raise FileNotFoundError(
-            f"{db_path} not found. Run setup/download_data.py then setup/load_db.py."
-        )
-    with sqlite3.connect(db_path) as conn:
-        df = pd.read_sql_query("SELECT * FROM yc_companies", conn)
+    df = read_raw(db_path)
 
     # the directory lists Y Combinator itself with no batch; it isn't a portfolio company
     df = df[df["batch_year"].notna()].copy()

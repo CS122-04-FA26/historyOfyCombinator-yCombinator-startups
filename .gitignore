@@ -74,3 +74,6 @@ data/*.parquet
 
 # Playwright MCP screenshots
 .playwright-mcp/
+
+# Generated data for the web app; the API serves data instead
+web/public/data/

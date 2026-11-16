@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { REGIONS, type GlobalFilters, type Region } from "../data";
+import { REGIONS, type GlobalFilters, type Region } from "../api";
 import { Chips, Field, Radios, RangeSlider } from "./controls";
 
 /** The global filters. A fixed column on wide screens, a collapsible panel on narrow ones. */

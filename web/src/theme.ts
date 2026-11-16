@@ -1,6 +1,6 @@
 // Print-ink palette, validated (lightness, chroma, colorblind separation, contrast) with the
 // dataviz skill's validate_palette.js against PAPER. Re-run it if any color here changes.
-import type { IndustryGroup, Outcome } from "./data";
+import type { Outcome } from "./api";
 
 export const PAPER = "#f2eadb";
 export const INK = "#1e1b16";
@@ -19,7 +19,7 @@ export const OUTCOME_COLORS: Record<Outcome, string> = {
   Failed: PRUSSIAN,
 };
 
-export const INDUSTRY_COLORS: Record<IndustryGroup, string> = {
+export const INDUSTRY_COLORS: Record<string, string> = {
   B2B: PRUSSIAN,
   Consumer: VERMILION,
   Healthcare: TEAL,

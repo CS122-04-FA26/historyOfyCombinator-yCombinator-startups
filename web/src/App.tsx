@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { apiUrl, filterParams, fmtInt, fmtPct, useApi, type GlobalFilters, type Meta, type Summary } from "./api";
 import { IndexPanel } from "./components/IndexPanel";
 import { Masthead } from "./components/Masthead";
 import { StatStrip } from "./components/StatStrip";
-import { applyGlobalFilters, fmtInt, fmtPct, loadDataset, share, type Dataset, type GlobalFilters } from "./data";
 import { HelpWanted } from "./views/HelpWanted";
 import { LongView } from "./views/LongView";
 import { WhoMakesIt } from "./views/WhoMakesIt";
@@ -17,28 +17,18 @@ type TabId = (typeof TABS)[number]["id"];
 const tabFromHash = (): TabId => TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? TABS[0].id;
 
 export default function App() {
-  const [data, setData] = useState<Dataset | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    loadDataset().then(setData, (e: Error) => setError(e.message));
-  }, []);
-
-  if (error) return <p className="status">Couldn't load the data: {error}</p>;
-  if (!data) return <p className="status">Setting type…</p>;
-  return <Almanac data={data} />;
+  const { data: meta, error } = useApi<Meta>("/api/meta");
+  if (error) return <p className="status">Couldn't reach the API: {error}</p>;
+  if (!meta) return <p className="status">Setting type…</p>;
+  return <Almanac meta={meta} />;
 }
 
-function Almanac({ data }: { data: Dataset }) {
-  const all = data.companies;
-  const snapshotYear = +data.snapshot.slice(0, 4);
-  const yearBounds = useMemo(() => {
-    const years = all.map((c) => c.batchYear);
-    return [Math.min(...years), Math.max(...years)] as [number, number];
-  }, [all]);
-  const industries = useMemo(() => [...new Set(all.map((c) => c.industry))].sort(), [all]);
-
+function Almanac({ meta }: { meta: Meta }) {
+  const yearBounds: [number, number] = [meta.year_min, meta.year_max];
   const [filters, setFilters] = useState<GlobalFilters>({ industries: [], years: yearBounds, region: "Anywhere" });
-  const view = useMemo(() => applyGlobalFilters(all, filters), [all, filters]);
+  const params = useMemo(() => filterParams(filters), [filters]);
+
+  const { data: summary } = useApi<Summary>(apiUrl("/api/summary", params));
 
   const [tab, setTab] = useState<TabId>(tabFromHash);
   useEffect(() => {
@@ -52,7 +42,7 @@ function Almanac({ data }: { data: Dataset }) {
     Number(filters.years[0] !== yearBounds[0] || filters.years[1] !== yearBounds[1]) +
     Number(filters.region !== "Anywhere");
 
-  const filed = new Date(`${data.snapshot}T12:00:00`).toLocaleDateString("en-GB", {
+  const filed = new Date(`${meta.snapshot}T12:00:00`).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -63,25 +53,25 @@ function Almanac({ data }: { data: Dataset }) {
       <IndexPanel
         filters={filters}
         onChange={setFilters}
-        industries={industries}
+        industries={meta.industries}
         yearBounds={yearBounds}
-        snapshot={data.snapshot}
+        snapshot={meta.snapshot}
         activeCount={activeFilters}
       />
       <main className="main">
         <Masthead
-          years={yearBounds[1] - yearBounds[0] + 1}
-          firstYear={yearBounds[0]}
-          batches={new Set(all.map((c) => c.batch)).size}
-          companies={all.length}
+          years={meta.year_max - meta.year_min + 1}
+          firstYear={meta.year_min}
+          batches={meta.batches}
+          companies={meta.total_companies}
           filed={filed}
         />
         <StatStrip
           stats={[
-            { label: "Companies in view", value: fmtInt(view.length) },
-            { label: "Acquired or public", value: fmtPct(share(view, (c) => c.outcome === "Successful")), accent: true },
-            { label: "Shut down", value: fmtPct(share(view, (c) => c.outcome === "Failed")) },
-            { label: "Hiring now", value: fmtInt(view.filter((c) => c.isHiring).length) },
+            { label: "Companies in view", value: summary ? fmtInt(summary.companies) : "…" },
+            { label: "Acquired or public", value: summary ? fmtPct(summary.pct_successful) : "…", accent: true },
+            { label: "Shut down", value: summary ? fmtPct(summary.pct_failed) : "…" },
+            { label: "Hiring now", value: summary ? fmtInt(summary.hiring) : "…" },
           ]}
         />
         <nav className="tabs" role="tablist" aria-label="Sections">
@@ -103,9 +93,9 @@ function Almanac({ data }: { data: Dataset }) {
           ))}
         </nav>
         <div role="tabpanel" className="panel">
-          {tab === "help-wanted" && <HelpWanted rows={view} />}
-          {tab === "who-makes-it" && <WhoMakesIt rows={view} snapshotYear={snapshotYear} />}
-          {tab === "the-long-view" && <LongView rows={view} />}
+          {tab === "help-wanted" && <HelpWanted filters={params} teamBuckets={meta.team_buckets} />}
+          {tab === "who-makes-it" && <WhoMakesIt filters={params} dimensions={meta.dimensions} />}
+          {tab === "the-long-view" && <LongView filters={params} />}
         </div>
       </main>
     </div>

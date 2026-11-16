@@ -1,4 +1,4 @@
-import { fmtInt, toRoman } from "../data";
+import { fmtInt, toRoman } from "../api";
 
 export function Masthead(props: { years: number; firstYear: number; batches: number; companies: number; filed: string }) {
   return (

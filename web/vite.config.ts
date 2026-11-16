@@ -3,4 +3,8 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // the FastAPI backend: .venv/bin/uvicorn api.index:app --port 8123 (from the repo root)
+    proxy: { "/api": "http://127.0.0.1:8123" },
+  },
 });
