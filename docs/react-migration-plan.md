@@ -1,6 +1,7 @@
 # Plan: move the dashboard from Streamlit to React (Vercel)
 
-Status as of 2026-11-16. Read this file first when picking the work back up.
+Status as of 2026-11-16: **parity reached on branch `react-dashboard`.** Remaining items are
+under "Remaining work". Read this file first when picking the work back up.
 
 ## Why
 
@@ -44,28 +45,38 @@ Rough size of the job: 1–2 days for parity with the Streamlit version.
 
 ## Remaining work (in order)
 
-- [ ] **Config files** in `web/`: `vite.config.ts`, `tsconfig.json`, `index.html`,
+- [x] **Config files** in `web/`: `vite.config.ts`, `tsconfig.json`, `index.html`,
       `src/main.tsx`. Then confirm `npm run dev` serves an empty page.
-- [ ] **`src/data.ts`**: `Company` type matching the JSON (see "Data contract"); fetch
+- [x] **`src/data.ts`**: `Company` type matching the JSON (see "Data contract"); fetch
       `/data/companies.json`; constants (`OUTCOMES`, `TEAM_BUCKETS`, `INDUSTRY_GROUPS`,
       `DIMENSIONS`); helpers `applyGlobalFilters()` and `outcomeRates(rows, dim, minN)`.
       Port `outcome_rates()` from `src/yc_data.py` exactly.
-- [ ] **`src/theme.ts`** + **`src/styles.css`**: palette, CSS variables, fonts, paper
+- [x] **`src/theme.ts`** + **`src/styles.css`**: palette, CSS variables, fonts, paper
       background, the page-load entrance animation (port from `src/style.css`).
-- [ ] **Layout shell** (`App.tsx`): sidebar "Index" (global filters), masthead, stat strip,
+- [x] **Layout shell** (`App.tsx`): sidebar "Index" (global filters), masthead, stat strip,
       tabs. Filter state lives in App; consider syncing it to the URL query string so views
-      can be shared.
-- [ ] **Chart primitives** in `src/charts/`: a `useSize()` hook built on ResizeObserver,
+      can be shared. *(Done: the active tab is in the URL hash. Filters are not yet in the
+      URL; that's a follow-up.)*
+- [x] **Chart primitives** in `src/charts/`: a `useSize()` hook built on ResizeObserver,
       `StackedBarsH` (100% horizontal), `StackedColumns`, `LineChart`, `Legend`, `Tooltip`,
       and `DataTable` (the "Show data" view under each chart).
-- [ ] **Views** in `src/views/`, one per tab (spec below).
-- [ ] **Company table** for "Help wanted": sortable headers; paginate or "show more" instead
+- [x] **Views** in `src/views/`, one per tab (spec below).
+- [x] **Company table** for "Help wanted": sort options (radio buttons; header sorting is a follow-up); paginate or "show more" instead
       of rendering 1,400 rows; ~7 default columns plus a toggle for the rest.
-- [ ] **Verify**: `npm run build` passes; check at 375, 800, 1024, 1440 and 2200px widths;
+- [x] **Verify**: `npm run build` passes; check at 375, 800, 1024, 1440 and 2200px widths;
       check hover tooltips; compare headline numbers against Streamlit (see "Checks").
 - [ ] **Deploy** (only after the open questions are answered): Vercel → import the repo →
       Root Directory `web`, framework Vite (build `npm run build`, output `dist`).
-- [ ] **README**: add web setup, the export step, and deploy notes.
+- [x] **README**: add web setup, the export step, and deploy notes.
+
+## Follow-ups (nice to have)
+
+- Put the global filters in the URL query string so filtered views can be shared.
+- Sortable table headers in "Help wanted" (sorting is currently the radio buttons).
+- Keyboard arrow-key navigation between tabs (tabs are links, so Tab/Enter already work).
+- A row-detail panel in "Help wanted" showing tags and the long description (not exported
+  yet; adding it would roughly double the JSON size).
+- Decide on removing the Streamlit app (open question 3).
 
 ## Stack (installed)
 

@@ -38,20 +38,49 @@ Download the data into `data/`, then load it into SQLite (`data/yc_startups.db`)
 .venv/bin/python setup/load_db.py
 ```
 
-## Dashboard
+## Web dashboard (React)
+
+The main dashboard is a static React app in `web/`. Python exports the data to one JSON file,
+and the browser does all the filtering, so there is no backend.
+
+Export the data (re-run whenever the dataset or `src/yc_data.py` changes):
+
+```
+.venv/bin/python src/export_web_data.py
+```
+
+Run it locally (needs Node 20+):
+
+```
+cd web
+npm install
+npm run dev
+```
+
+Build for production with `npm run build` (output in `web/dist/`). To deploy on Vercel, import
+the repo and set the Root Directory to `web`; Vercel detects Vite and needs no other settings.
+
+Three tabs: Help wanted (find companies to join: hiring, remote, team size, search), Who makes
+it (outcome rates by industry, location, team size, etc., limited to batches old enough for
+outcomes to have played out), and The long view (trends over batch years).
+
+## Streamlit dashboard (older version)
+
+The original Python version still runs and shows the same numbers:
 
 ```
 .venv/bin/streamlit run src/main.py
 ```
 
-Three tabs: find companies (hiring, location, team size, search), what predicts success
-(outcome rates by industry, location, team size, etc., limited to batches old enough for
-outcomes to have played out), and trends over batch years.
-
 ## Layout
 
 - `data/` downloaded CSV and SQLite db, ignored by git
 - `notebooks/` exploratory analysis
-- `src/main.py` Streamlit dashboard; `src/yc_data.py` loads the db and adds derived columns; `src/style.css` and `.streamlit/config.toml` hold the theme
 - `setup/download_data.py` pulls the Kaggle dataset into `data/`
 - `setup/load_db.py` loads the CSV into `data/yc_startups.db`
+- `src/yc_data.py` loads the db and adds derived columns (shared by both dashboards)
+- `src/export_web_data.py` writes `web/public/data/companies.json` for the React app
+- `web/` React dashboard: `src/views/` one file per tab, `src/charts/` SVG chart components,
+  `src/data.ts` types and filtering, `src/theme.ts` + `src/styles.css` the look
+- `src/main.py`, `src/theme.py`, `src/style.css`, `.streamlit/` Streamlit dashboard
+- `docs/react-migration-plan.md` design spec and migration notes
