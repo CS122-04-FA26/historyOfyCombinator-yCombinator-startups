@@ -1,5 +1,4 @@
-kagglehub>=0.3
+# Runtime dependencies for the API (this is what Vercel installs for api/index.py).
+fastapi>=0.115
 pandas>=2.2
-matplotlib>=3.8
-streamlit>=1.40
-plotly>=5.20
+kagglehub>=1.0

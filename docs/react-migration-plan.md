@@ -1,6 +1,15 @@
 # Plan: move the dashboard from Streamlit to React (Vercel)
 
-Status as of 2026-11-16. Read this file first when picking the work back up.
+Status as of 2026-11-16, on branch `react-dashboard`: the React frontend has reached parity,
+and it is now backed by a **FastAPI (Python) backend** (`api/index.py`). Not deployed yet.
+Read this file first when picking the work back up.
+
+**Architecture change (supersedes the "static JSON" design below):** React calls
+`/api/meta`, `/api/summary`, `/api/companies`, `/api/outcomes`, `/api/trends`. The API reuses
+`src/yc_data.py` and loads data from the local db/CSV, or downloads it anonymously from Kaggle
+(pinned to version 1; on Vercel into `/tmp`). `companies.json` and `src/export_web_data.py`
+were removed. `api/index.py` and `web/src/api.ts` hold the API models; keep them in sync.
+11 tests in `tests/test_api.py` pin the API to verified numbers.
 
 ## Why
 
@@ -18,17 +27,17 @@ a static React app filters it in the browser → deployed on Vercel with no back
 
 Rough size of the job: 1–2 days for parity with the Streamlit version.
 
-## Open questions (decide before or during the work)
+## Open questions and answers
 
-1. **Course requirements.** README says this is a CS122 project. If the course requires the
-   deliverable to be Python, keep the Streamlit app as the graded version and treat React as
-   extra. Check before deleting anything.
-2. **Publishing the data.** Vercel builds from git, and the Kaggle CSV needs credentials to
-   download, so `web/public/data/companies.json` has to be committed for deploys to work.
-   That makes a derived copy of the Kaggle dataset public. Check the dataset's license on
-   Kaggle first.
-3. **Keep or remove Streamlit** (`src/main.py`, `src/theme.py`, `src/style.css`,
-   `.streamlit/`) once React reaches parity.
+1. **Course requirements: done.** The course requires a Python backend; the FastAPI backend
+   now serves all data and statistics.
+2. **Publishing the data: done.** The dataset is CC BY-SA 4.0 (republishing allowed with
+   credit, change notice, share-alike). Credit is on the site and in the README. The static
+   JSON is no longer served or committed (it remains in the history of commit `09dc063`).
+   Kaggle downloads work without credentials, so nothing needs to be committed for deploys.
+3. **Keep or remove Streamlit: done, removed.** `src/main.py`, `src/theme.py`, `src/style.css`
+   and `.streamlit/` were deleted once the React + FastAPI version reached parity. They remain
+   in git history if ever needed.
 
 ## Done so far
 
@@ -44,28 +53,39 @@ Rough size of the job: 1–2 days for parity with the Streamlit version.
 
 ## Remaining work (in order)
 
-- [ ] **Config files** in `web/`: `vite.config.ts`, `tsconfig.json`, `index.html`,
+- [x] **Config files** in `web/`: `vite.config.ts`, `tsconfig.json`, `index.html`,
       `src/main.tsx`. Then confirm `npm run dev` serves an empty page.
-- [ ] **`src/data.ts`**: `Company` type matching the JSON (see "Data contract"); fetch
+- [x] **`src/data.ts`**: `Company` type matching the JSON (see "Data contract"); fetch
       `/data/companies.json`; constants (`OUTCOMES`, `TEAM_BUCKETS`, `INDUSTRY_GROUPS`,
       `DIMENSIONS`); helpers `applyGlobalFilters()` and `outcomeRates(rows, dim, minN)`.
       Port `outcome_rates()` from `src/yc_data.py` exactly.
-- [ ] **`src/theme.ts`** + **`src/styles.css`**: palette, CSS variables, fonts, paper
+- [x] **`src/theme.ts`** + **`src/styles.css`**: palette, CSS variables, fonts, paper
       background, the page-load entrance animation (port from `src/style.css`).
-- [ ] **Layout shell** (`App.tsx`): sidebar "Index" (global filters), masthead, stat strip,
+- [x] **Layout shell** (`App.tsx`): sidebar "Index" (global filters), masthead, stat strip,
       tabs. Filter state lives in App; consider syncing it to the URL query string so views
-      can be shared.
-- [ ] **Chart primitives** in `src/charts/`: a `useSize()` hook built on ResizeObserver,
+      can be shared. *(Done: the active tab is in the URL hash. Filters are not yet in the
+      URL; that's a follow-up.)*
+- [x] **Chart primitives** in `src/charts/`: a `useSize()` hook built on ResizeObserver,
       `StackedBarsH` (100% horizontal), `StackedColumns`, `LineChart`, `Legend`, `Tooltip`,
       and `DataTable` (the "Show data" view under each chart).
-- [ ] **Views** in `src/views/`, one per tab (spec below).
-- [ ] **Company table** for "Help wanted": sortable headers; paginate or "show more" instead
+- [x] **Views** in `src/views/`, one per tab (spec below).
+- [x] **Company table** for "Help wanted": sort options (radio buttons; header sorting is a follow-up); paginate or "show more" instead
       of rendering 1,400 rows; ~7 default columns plus a toggle for the rest.
-- [ ] **Verify**: `npm run build` passes; check at 375, 800, 1024, 1440 and 2200px widths;
+- [x] **Verify**: `npm run build` passes; check at 375, 800, 1024, 1440 and 2200px widths;
       check hover tooltips; compare headline numbers against Streamlit (see "Checks").
-- [ ] **Deploy** (only after the open questions are answered): Vercel → import the repo →
-      Root Directory `web`, framework Vite (build `npm run build`, output `dist`).
-- [ ] **README**: add web setup, the export step, and deploy notes.
+- [x] **FastAPI backend** (`api/index.py`), React switched to it, tests added.
+- [ ] **Deploy**: Vercel → import the repo, keep Root Directory as the repo root; `vercel.json`
+      builds `web/` and runs `api/index.py`. Untested on Vercel itself (no account access from
+      here); a simulated cold start with `VERCEL=1` and no local data worked (~1.3 s first request).
+- [x] **README**: add web setup, the export step, and deploy notes.
+
+## Follow-ups (nice to have)
+
+- Put the global filters in the URL query string so filtered views can be shared.
+- Sortable table headers in "Help wanted" (sorting is currently the radio buttons).
+- Keyboard arrow-key navigation between tabs (tabs are links, so Tab/Enter already work).
+- A row-detail panel in "Help wanted" showing tags and the long description (not exported
+  yet; adding it would roughly double the JSON size).
 
 ## Stack (installed)
 
@@ -80,7 +100,7 @@ Rough size of the job: 1–2 days for parity with the Streamlit version.
   watching). Vite works without it. If file watching is slow, run
   `npm install-scripts approve fsevents`.
 
-## Data contract
+## Data contract (historical: the static JSON this described has been replaced by the API)
 
 `src/export_web_data.py` writes `{ "snapshot": "2026-05-07", "companies": Company[] }`.
 The key mapping lives in its `COLUMNS` dict; keep `web/src/data.ts` in sync with it.
