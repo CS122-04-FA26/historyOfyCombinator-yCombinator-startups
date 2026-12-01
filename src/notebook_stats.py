@@ -4,19 +4,11 @@ import math
 import pandas as pd
 
 from .acquisition_stats import AGE_LABELS, SIZE_LABELS
-from .yc_data import AI_TAGS, SNAPSHOT_YEAR
+from .yc_data import AI_TAGS, SNAPSHOT_YEAR, clean_companies, normalize_tags
 
 
 def notebook_results(data: pd.DataFrame) -> dict:
-    df = data.copy()
-    for col in ['id', 'industry', 'outcome', 'batch']:
-        df[col] = df[col].astype('string').str.strip().replace('', pd.NA)
-    df['outcome'] = df['outcome'].str.casefold().map({
-        'successful': 'Successful', 'surviving': 'Surviving', 'failed': 'Failed'})
-    df['batch_year'] = pd.to_numeric(df['batch_year'], errors='coerce')
-    df = df.dropna(subset=['id', 'industry', 'outcome', 'batch', 'batch_year'])
-    years = df['batch'].str.extract(r'^(?:Winter|Spring|Summer|Fall) (\d{4})$', expand=False)
-    df = df.loc[pd.to_numeric(years, errors='coerce').eq(df['batch_year'])].drop_duplicates('id').copy()
+    df = clean_companies(data)
     df['age'] = SNAPSHOT_YEAR - df['batch_year']
     df['age_band'] = pd.cut(df['age'], [-1, 4, 9, 14, float('inf')], labels=AGE_LABELS)
     df['success'] = df['outcome'].eq('Successful')
@@ -59,9 +51,9 @@ def notebook_results(data: pd.DataFrame) -> dict:
         count = int(group['hiring_flag'].sum())
         hiring.append(dict(group=str(label), n=len(group), known=known, hiring=count,
                            rate=100*count/known if known else None))
-    tags = df['tags'].fillna('').str.split(';').apply(lambda values: {v.strip() for v in values if v.strip()})
+    tags = df['tags'].apply(normalize_tags)
     df['known_tags'] = tags.map(bool)
-    df['ai'] = tags.apply(lambda values: bool(values & AI_TAGS))
+    df['ai'] = tags.apply(lambda values: bool(AI_TAGS.intersection(values)))
     ai = []
     for year, group in df.groupby('batch_year'):
         known, count = int(group['known_tags'].sum()), int(group['ai'].sum())

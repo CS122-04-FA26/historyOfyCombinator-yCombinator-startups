@@ -1,13 +1,14 @@
-"""Company-level counts of exact directory tags (not mutually exclusive)."""
+"""Company-level tag counts, with AI merged into Artificial Intelligence."""
 from collections import Counter
 
 import pandas as pd
 
+from .yc_data import normalize_tags
+
 
 def tag_results(data: pd.DataFrame, grouping: str = 'year') -> dict:
     df = data.sort_values('batch_sort', kind='stable').copy()
-    df['tag_set'] = df['tags'].fillna('').str.split(';').apply(
-        lambda values: {v.strip() for v in values if v.strip()})
+    df['tag_set'] = df['tags'].apply(normalize_tags).astype(object)
 
     def distribution(frame, label, limit=None):
         counts = Counter(tag for tags in frame['tag_set'] for tag in tags)

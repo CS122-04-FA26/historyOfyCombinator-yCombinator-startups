@@ -26,6 +26,16 @@ AI_TAGS = {"Artificial Intelligence", "AI", "Generative AI", "Machine Learning",
 INDUSTRY_GROUPS = ["B2B", "Consumer", "Healthcare", "Fintech", "Other"]
 
 
+def normalize_tags(value: str | None) -> list[str]:
+    """Trim tags, merge AI into Artificial Intelligence, and deduplicate per company."""
+    if pd.isna(value):
+        return []
+    return sorted({
+        "Artificial Intelligence" if tag.strip() == "AI" else tag.strip()
+        for tag in value.split(";") if tag.strip()
+    })
+
+
 def read_raw(db_path: Path = DB_PATH) -> pd.DataFrame:
     """The raw directory table: the local SQLite db, else a local CSV, else a Kaggle download."""
     if db_path.exists():
@@ -45,11 +55,30 @@ def read_raw(db_path: Path = DB_PATH) -> pd.DataFrame:
     return pd.read_csv(csvs[-1])
 
 
-def load_companies(db_path: Path = DB_PATH) -> pd.DataFrame:
-    df = read_raw(db_path)
+def clean_companies(data: pd.DataFrame) -> pd.DataFrame:
+    """Return one valid portfolio record per ID without modifying the source.
 
-    # the directory lists Y Combinator itself with no batch; it isn't a portfolio company
-    df = df[df["batch_year"].notna()].copy()
+    Shared by the notebook, dashboard loader, and metric functions. Unknown outcomes
+    and missing/inconsistent batches are excluded, including YC's own directory row.
+    IDs and grouping labels are normalized as strings; batch years are integers.
+    """
+    df = data.copy()
+    for column in ["id", "industry", "outcome", "batch"]:
+        df[column] = df[column].astype("string").str.strip().replace("", pd.NA)
+    df["outcome"] = df["outcome"].str.casefold().map({
+        "successful": "Successful", "surviving": "Surviving", "failed": "Failed",
+    })
+    df["batch_year"] = pd.to_numeric(df["batch_year"], errors="coerce")
+    df = df.dropna(subset=["id", "industry", "outcome", "batch", "batch_year"])
+    label_year = df["batch"].str.extract(r"^(?:Winter|Spring|Summer|Fall) (\d{4})$", expand=False)
+    df = df.loc[pd.to_numeric(label_year, errors="coerce").eq(df["batch_year"])]
+    df = df.drop_duplicates(subset="id").reset_index(drop=True)
+    df["batch_year"] = df["batch_year"].astype(int)
+    return df
+
+
+def load_companies(db_path: Path = DB_PATH) -> pd.DataFrame:
+    df = clean_companies(read_raw(db_path))
 
     # sqlite stores bools as 0/1
     for col in ["top_company", "in_sf_bay", "in_us", "is_remote", "is_hiring", "nonprofit"]:
@@ -62,7 +91,7 @@ def load_companies(db_path: Path = DB_PATH) -> pd.DataFrame:
     df["industry_group"] = df["industry"].where(df["industry"].isin(INDUSTRY_GROUPS), "Other")
     df["subindustry_name"] = df["subindustry"].str.split(" -> ").str[-1]
     df["batch_sort"] = df["batch_year"] * 10 + df["batch_season"].map(SEASON_ORDER).fillna(0)
-    df["tag_list"] = df["tags"].fillna("").str.split(";").apply(lambda t: sorted({x.strip() for x in t if x.strip()}))
+    df["tag_list"] = df["tags"].apply(normalize_tags)
     df["is_ai"] = df["tag_list"].apply(lambda t: bool(AI_TAGS.intersection(t)))
     df["location"] = df["city"].fillna("").str.cat(df["country"].fillna(""), sep=", ").str.strip(", ")
     df["team_bucket"] = pd.Categorical(df["team_bucket"], categories=TEAM_BUCKETS, ordered=True)

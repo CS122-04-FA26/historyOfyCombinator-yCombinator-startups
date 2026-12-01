@@ -1,11 +1,12 @@
 """Download the Y Combinator startups directory (Kaggle) into ./data."""
 import os
 import shutil
+import sys
 from pathlib import Path
 
-DATASET = "alibekmamyrbay/y-combinator-startups-full-directory-20052026"
-
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from src.yc_data import KAGGLE_DATASET  # noqa: E402
 ENV_FILE = ROOT / ".env"
 DATA_DIR = ROOT / "data"
 
@@ -26,7 +27,7 @@ def main() -> None:
     load_env()
     import kagglehub
 
-    path = kagglehub.dataset_download(DATASET)
+    path = kagglehub.dataset_download(KAGGLE_DATASET)
     print("Downloaded to cache:", path)
 
     DATA_DIR.mkdir(exist_ok=True)

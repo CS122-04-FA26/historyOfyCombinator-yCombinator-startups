@@ -12,9 +12,9 @@ import pandas as pd
 from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
-# yc_data lives in src/ so the notebook and this API share one loader
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from yc_data import INDUSTRY_GROUPS, OUTCOMES, SNAPSHOT_YEAR, TEAM_BUCKETS, load_companies, outcome_rates  # noqa: E402
+# Use the same package imports as the notebook and statistics modules.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.yc_data import INDUSTRY_GROUPS, OUTCOMES, SNAPSHOT_YEAR, TEAM_BUCKETS, load_companies, outcome_rates  # noqa: E402
 from src.acquisition_stats import acquisition_results  # noqa: E402
 from src.notebook_stats import notebook_results  # noqa: E402
 from src.tag_stats import tag_results  # noqa: E402

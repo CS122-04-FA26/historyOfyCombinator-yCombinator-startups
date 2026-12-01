@@ -5,8 +5,6 @@ import { StackedColumns, type ColumnDatum } from "../charts/StackedColumns";
 import { Section } from "../components/controls";
 import { INDUSTRY_COLORS, OUTCOME_COLORS, VERMILION } from "../theme";
 
-import { AiAnalysis } from "../components/PortfolioAnalysis";
-
 export function LongView({ filters }: { filters: Params }) {
   const { data, error, loading } = useApi<Trends>(apiUrl("/api/trends", filters));
   if (error) return <p className="empty">Couldn't load trends: {error}</p>;
@@ -74,8 +72,7 @@ export function LongView({ filters }: { filters: Params }) {
         ]}
       />
 
-      <div className="two-up">
-        <div>
+      <div>
           <Section kicker="Industry mix" title="Share of each batch year" />
           <LineChart series={industryLines} ySuffix="%" />
           <ShowData<Trends["industry_share"][number]>
@@ -89,8 +86,6 @@ export function LongView({ filters }: { filters: Params }) {
               })),
             ]}
           />
-        </div>
-        <AiAnalysis filters={filters} />
       </div>
     </section>
   );

@@ -1,4 +1,9 @@
-# Plan: move the dashboard from Streamlit to React (Vercel)
+# Archived plan: move the dashboard from Streamlit to React (Vercel)
+
+> Historical design record, not current setup instructions. The migration is complete;
+> Streamlit, the JSON exporter, and several paths/commands below no longer exist.
+> See [the current architecture](../architecture.md) and [README](../../README.md)
+> for maintained documentation.
 
 Status as of 2026-11-16, on branch `react-dashboard`: the React frontend has reached parity,
 and it is now backed by a **FastAPI (Python) backend** (`api/index.py`). Not deployed yet.

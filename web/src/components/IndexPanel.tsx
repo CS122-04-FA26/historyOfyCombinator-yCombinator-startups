@@ -22,25 +22,41 @@ export function IndexPanel({
   return (
     <aside className="index" data-open={open}>
       <div className="index-head">
-        <h2 className="index-title">Index</h2>
+        <div>
+          <p className="index-eyebrow">The portfolio, your lens</p>
+          <h2 className="index-title">Index<span className="index-title-dot" aria-hidden="true">.</span></h2>
+        </div>
         <button type="button" className="index-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Close" : activeCount ? `Filters · ${activeCount}` : "Filters"}
         </button>
       </div>
       <div className="index-body">
-        <Field label="Industry">
-          <Chips options={industries} value={filters.industries} onChange={(v) => onChange({ ...filters, industries: v })} />
-        </Field>
-        <RangeSlider
-          label="Batch year"
-          min={yearBounds[0]}
-          max={yearBounds[1]}
-          value={filters.years}
-          onChange={(v) => onChange({ ...filters, years: v })}
-        />
-        <Field label="Location">
-          <Radios<Region> options={REGIONS} value={filters.region} onChange={(v) => onChange({ ...filters, region: v })} />
-        </Field>
+        <div className="index-summary">
+          <span className="index-filter-status"><span className="index-status-dot" aria-hidden="true" />{activeCount ? `${activeCount} active ${activeCount === 1 ? "filter" : "filters"}` : "Full portfolio"}</span>
+          <button className="index-reset" type="button" disabled={activeCount === 0}
+            onClick={() => onChange({ industries: [], years: [...yearBounds], region: "Anywhere" })}>
+            Reset filters
+          </button>
+        </div>
+        <div className="index-filter-group" data-step="01">
+          <Field label="Industry">
+            <Chips options={industries} value={filters.industries} onChange={(v) => onChange({ ...filters, industries: v })} />
+          </Field>
+        </div>
+        <div className="index-filter-group" data-step="02">
+          <RangeSlider
+            label="Batch year"
+            min={yearBounds[0]}
+            max={yearBounds[1]}
+            value={filters.years}
+            onChange={(v) => onChange({ ...filters, years: v })}
+          />
+        </div>
+        <div className="index-filter-group" data-step="03">
+          <Field label="Location">
+            <Radios<Region> options={REGIONS} value={filters.region} onChange={(v) => onChange({ ...filters, region: v })} />
+          </Field>
+        </div>
         <p className="footnote">
           Data: “Y Combinator Startups Full Directory 2005–2026” by{" "}
           <a href="https://www.kaggle.com/datasets/alibekmamyrbay/y-combinator-startups-full-directory-20052026">

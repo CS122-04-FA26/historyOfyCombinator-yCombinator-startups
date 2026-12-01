@@ -20,11 +20,13 @@ export function LineChart({
   height = 320,
   ySuffix = "",
   markers = false,
+  formatX = String,
 }: {
   series: LineSeries[];
   height?: number;
   ySuffix?: string;
   markers?: boolean;
+  formatX?: (value: number) => string;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hoverX, setHoverX] = useState<number | null>(null);
@@ -72,7 +74,7 @@ export function LineChart({
             ))}
             {xTicks.map((t) => (
               <text key={t} className="tick" x={x(t)} y={height - 8} textAnchor="middle">
-                {t}
+                {formatX(t)}
               </text>
             ))}
             <line className="baseline" x1={M.left} x2={width - M.right} y1={y(0)} y2={y(0)} />
@@ -93,7 +95,7 @@ export function LineChart({
         )}
         {hoverX != null && (
           <Tooltip x={x(hoverX)} y={hoverY} width={width}>
-            <div className="tooltip-title">{hoverX}</div>
+            <div className="tooltip-title">{formatX(hoverX)}</div>
             {series
               .filter((s) => at(s))
               .sort((a, b) => at(b)!.y - at(a)!.y)

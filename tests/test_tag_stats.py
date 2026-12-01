@@ -15,14 +15,17 @@ def test_tag_distribution():
         assert response.status_code == 200
         result = response.json()
         df = companies()
-        counts = Counter(tag.strip() for tags in df['tags'].fillna('').str.split(';')
-                         for tag in {t.strip() for t in tags if t.strip()})
+        counts = Counter(tag for tags in df['tags'].fillna('').str.split(';')
+                         for tag in {'Artificial Intelligence' if t.strip() == 'AI' else t.strip()
+                                     for t in tags if t.strip()})
         assert result['all_time']['companies'] == len(df)
         assert result['all_time']['distinct_tags'] == len(counts)
         assert {r['tag']: r['count'] for r in result['all_time']['tags']} == counts
         assert sum(g['companies'] for g in result['groups']) == len(df)
         assert all(len(g['tags']) == g['distinct_tags'] for g in result['groups'])
+        assert 'AI' not in {r['tag'] for r in result['all_time']['tags']}
         for g in result['groups']:
+            assert 'AI' not in {r['tag'] for r in g['tags']}
             assert g['tags'] == sorted(g['tags'], key=lambda r: (-r['count'], r['tag']))
             assert all(r['pct'] == round(100*r['count']/g['companies'], 1) for r in g['tags'])
         if grouping == 'era':
@@ -40,7 +43,7 @@ def test_tag_filters_and_empty():
     assert client.get('/api/tags', params={'grouping': 'invalid'}).status_code == 422
 
 
-def test_exact_labels_deduplication_and_missing_tags():
+def test_alias_normalization_deduplication_and_missing_tags():
     df = pd.DataFrame({'batch_sort': [20261, 20261, 20261], 'batch_year': [2026]*3,
                        'tags': [' AI ;AI;Artificial Intelligence;', 'AI', None],
                        'era': [None]*3})
@@ -48,7 +51,8 @@ def test_exact_labels_deduplication_and_missing_tags():
     result = tag_results(df, 'era')
     pd.testing.assert_frame_equal(df, before)
     assert result['all_time']['tagged'] == 2
-    assert result['all_time']['tags'] == [
-        {'tag': 'AI', 'count': 2, 'pct': 66.7},
-        {'tag': 'Artificial Intelligence', 'count': 1, 'pct': 33.3}]
+    expected = [{'tag': 'Artificial Intelligence', 'count': 2, 'pct': 66.7}]
+    assert result['all_time']['tags'] == expected
+    assert result['all_time']['distinct_tags'] == 1
+    assert result['groups'][0]['tags'] == expected
     assert result['groups'][0]['label'] == 'Unassigned era'

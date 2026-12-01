@@ -2,6 +2,8 @@ import { useState } from "react";
 import { apiUrl, fmtInt, useApi, type Params, type TagDistribution, type TagResults } from "../api";
 import { ShowData } from "../charts/DataTable";
 import { Field, Radios, Section } from "../components/controls";
+import { LineChart } from "../charts/LineChart";
+import { VERMILION } from "../theme";
 
 function Distribution({ data }: { data: TagDistribution }) {
   const visible = data.tags.slice(0, 20);
@@ -30,14 +32,43 @@ function Distribution({ data }: { data: TagDistribution }) {
 }
 
 function TagEvolution({ data }: { data: TagResults }) {
+  const [selectedTag, setSelectedTag] = useState("");
   const tags = data.all_time.tags.slice(0, 20).map((t) => t.tag);
   if (!tags.length) return <p className="empty">No tags match the filters.</p>;
+  const spotlight = tags.includes(selectedTag) ? selectedTag : tags[0];
+  const points = data.groups.map((group, index) => ({
+    x: data.grouping === "year" ? Number(group.label) : index,
+    y: group.tags.find((tag) => tag.tag === spotlight)?.pct ?? 0,
+  }));
   const cells = data.groups.map((group) => new Map(group.tags.map((t) => [t.tag, t])));
   const rows = tags.flatMap((tag) => data.groups.map((group, i) => ({
     tag, group: group.label, companies: group.companies, tagged: group.tagged,
     count: cells[i].get(tag)?.count ?? 0, pct: cells[i].get(tag)?.pct ?? 0,
   })));
   return <>
+    <label className="field tag-select">
+      <span className="field-label">Follow a tag</span>
+      <select value={spotlight} onChange={(event) => setSelectedTag(event.target.value)}>
+        {tags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
+      </select>
+    </label>
+    <LineChart series={[{ key: spotlight, label: spotlight, color: VERMILION, points }]}
+      ySuffix="%" markers
+      formatX={(value) => data.grouping === "year" ? String(value) : data.groups[value]?.label ?? ""} />
+    <p className="caption">
+      {spotlight}: share of all companies in each {data.grouping}, including companies without tags.
+      {data.grouping !== "year" && " Cohorts are equally spaced in admission order, not elapsed time."}
+      {" "}Missing tags can depress shares. Current directory tags are not historical observations.
+    </p>
+    <ShowData rows={rows.filter((row) => row.tag === spotlight)} columns={[
+      { label: "Cohort", value: (r) => r.group },
+      { label: "Companies", value: (r) => fmtInt(r.companies), numeric: true },
+      { label: "Tag coverage", value: (r) => `${(100*r.tagged/r.companies).toFixed(1)}%`, numeric: true },
+      { label: "With this tag", value: (r) => fmtInt(r.count), numeric: true },
+      { label: "Share", value: (r) => `${r.pct.toFixed(1)}%`, numeric: true },
+    ]} />
+    <details className="show-data tag-comparison">
+      <summary>Compare all 20 tags · expanded heatmap</summary>
     <p className="caption">
       Same 20 most common tags across all columns, ranked over the selected population.
       Cells show % of all companies in each cohort; darker means a higher share (0–100%).
@@ -70,6 +101,7 @@ function TagEvolution({ data }: { data: TagResults }) {
       { label: "With this tag", value: (r) => fmtInt(r.count), numeric: true },
       { label: "Share", value: (r) => `${r.pct.toFixed(1)}%`, numeric: true },
     ]} />
+    </details>
   </>;
 }
 
@@ -86,7 +118,8 @@ export function Tags({ filters }: { filters: Params }) {
       Explore changes over time, then inspect individual cohorts and the overall ranking. Global filters apply, including the year range.
       Each company counts once per tag and may have several tags, so percentages do not sum to 100%.
       Shares use all companies in the selected population, including those without tags.
-      Labels are exact matches after trimming whitespace: AI and Artificial Intelligence remain separate.
+      AI and Artificial Intelligence are combined under Artificial Intelligence, counting each company once.
+      Other labels remain exact matches after trimming whitespace.
       Tags describe the 7 May 2026 directory, not necessarily products at admission.
     </p>
 
@@ -96,12 +129,6 @@ export function Tags({ filters }: { filters: Params }) {
           setGrouping(v); setSelection("");
         }} inline />
       </Field>
-      <label className="field">
-        <span className="field-label">Select {data.grouping}</span>
-        <select value={group?.label ?? ""} onChange={(e) => setSelection(e.target.value)} disabled={loading}>
-          {data.groups.map((g) => <option key={g.label} value={g.label}>{g.label}</option>)}
-        </select>
-      </label>
     </div>
     <p className="caption">
       Each selection has its own top 20, ranked by count (ties alphabetically). Show data includes every tag in the selected group.
@@ -110,6 +137,13 @@ export function Tags({ filters }: { filters: Params }) {
     </p>
     <TagEvolution data={data} />
     <Section kicker="Cohort detail" title={`Top 20 tags · ${group?.label ?? "no cohort"}`} />
+    <label className="field tag-select">
+      <span className="field-label">Select {data.grouping}</span>
+      <select value={group?.label ?? ""} onChange={(event) => setSelection(event.target.value)}
+        disabled={loading || data.groups.length === 0}>
+        {data.groups.map((g) => <option key={g.label} value={g.label}>{g.label}</option>)}
+      </select>
+    </label>
     {group ? <Distribution data={group} /> : <p className="empty">No companies match the filters.</p>}
     <Section kicker="Overall context" title="Top 20 tags, all time" />
     <Distribution data={data.all_time} />
