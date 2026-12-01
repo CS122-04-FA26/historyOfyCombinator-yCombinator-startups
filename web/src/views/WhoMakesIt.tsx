@@ -4,6 +4,7 @@ import { ShowData } from "../charts/DataTable";
 import { StackedBarsH, type Series } from "../charts/StackedBarsH";
 import { Section, Select, Slider } from "../components/controls";
 import { OUTCOME_COLORS } from "../theme";
+import { OutcomeAnalysis } from "../components/PortfolioAnalysis";
 
 const SERIES: Series[] = OUTCOMES.map((o) => ({ key: o, label: o, color: OUTCOME_COLORS[o] }));
 
@@ -21,10 +22,10 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
 
   return (
     <section>
-      <Section kicker="Outcomes" title="Who gets acquired, and who folds">
+      <Section kicker="Outcomes" title="Which features are associated with success?">
         <p className="lede">
-          Young companies haven't had time to be acquired or shut down, so outcomes are compared only across batches
-          old enough to have played out.
+          Compare acquired-or-public, active, and inactive shares across company features.
+          Cohort age matters: these are associations, not causal predictors or investment returns.
         </p>
       </Section>
       <div className="controls controls-3">
@@ -32,6 +33,12 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
         <Slider label="Minimum company age" min={0} max={15} value={minAge} onChange={setMinAge} format={(v) => `${v} yr`} />
         <Slider label="Hide groups smaller than" min={1} max={100} value={minN} onChange={setMinN} />
       </div>
+      <p className="caption">
+        To explore niches, choose an industry in the sidebar, then Compare by → Subindustry.
+        Full paths keep similarly named subindustries distinct. The age and minimum-group-size controls
+        apply to this interactive chart; smaller groups have less reliable rates.
+      </p>
+      {dim.note && <p className="caption">{dim.note}</p>}
       {error && <p className="empty">Couldn't load outcomes: {error}</p>}
       {data && (
         <div className={loading ? "is-stale" : undefined}>
@@ -44,7 +51,6 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
           ) : (
             <>
               <StackedBarsH series={SERIES} rows={data.rows.map((r) => ({ label: r.group, n: r.n, values: pctOf(r) }))} />
-              {dim.note && <p className="caption">{dim.note}</p>}
               <ShowData<OutcomeRow>
                 rows={data.rows}
                 columns={[
@@ -57,6 +63,7 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
           )}
         </div>
       )}
+      <OutcomeAnalysis filters={filters} />
     </section>
   );
 }

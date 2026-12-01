@@ -62,7 +62,7 @@ def load_companies(db_path: Path = DB_PATH) -> pd.DataFrame:
     df["industry_group"] = df["industry"].where(df["industry"].isin(INDUSTRY_GROUPS), "Other")
     df["subindustry_name"] = df["subindustry"].str.split(" -> ").str[-1]
     df["batch_sort"] = df["batch_year"] * 10 + df["batch_season"].map(SEASON_ORDER).fillna(0)
-    df["tag_list"] = df["tags"].fillna("").str.split(";").apply(lambda t: [x for x in t if x])
+    df["tag_list"] = df["tags"].fillna("").str.split(";").apply(lambda t: sorted({x.strip() for x in t if x.strip()}))
     df["is_ai"] = df["tag_list"].apply(lambda t: bool(AI_TAGS.intersection(t)))
     df["location"] = df["city"].fillna("").str.cat(df["country"].fillna(""), sep=", ").str.strip(", ")
     df["team_bucket"] = pd.Categorical(df["team_bucket"], categories=TEAM_BUCKETS, ordered=True)

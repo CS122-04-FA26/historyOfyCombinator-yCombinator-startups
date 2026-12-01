@@ -55,7 +55,7 @@ npm run dev
 
 Vite forwards `/api` requests to port 8123. Interactive API docs are at
 http://127.0.0.1:8123/docs. Endpoints: `/api/meta`, `/api/summary`, `/api/companies`,
-`/api/outcomes`, `/api/trends`; all take the global filters `industry` (repeatable),
+`/api/outcomes`, `/api/trends`, `/api/acquisitions`; all take the global filters `industry` (repeatable),
 `year_min`, `year_max`, `region`.
 
 Data source, in order: `data/yc_startups.db`, else a CSV in `data/`, else a download from Kaggle
@@ -73,9 +73,59 @@ Import the repo in Vercel and keep the Root Directory as the repo root; `vercel.
 `web/` and runs `api/index.py` as a Python function. The function downloads the dataset into
 `/tmp` on its first request (about a second), then serves from memory.
 
-Three tabs: Help wanted (find companies to join: hiring, remote, team size, search), Who makes
-it (outcome rates by industry, location, team size, etc., limited to batches old enough for
-outcomes to have played out), and The long view (trends over batch years).
+Four subject tabs keep the focus on associations with startup success:
+
+- **Success factors:** acquired-or-public outcomes by industry, subindustry, geography, size,
+  AI tagging and other features; maturity controls, uncertainty and age-adjusted industry shares.
+- **Acquisition detail:** a separate acquisition-only definition, compared by age, industry,
+  country and team size, with explicit limitations.
+- **Trends over time:** outcomes, industry mix, AI and top-company shares, plus tag-prevalence
+  heatmaps across years/eras/batches, cohort detail and overall tag rankings.
+- **Company explorer:** inspect companies behind the patterns, including subindustry/status
+  columns, search and recruiting filters, plus active-company hiring by size.
+
+For a subindustry drill-down, select a parent industry in the sidebar, then choose
+**Success factors → Compare by → Subindustry**. Full source hierarchy paths avoid merging
+unrelated niches. Minimum age and sample-size controls apply; small groups remain uncertain.
+Legacy section URLs still work; `#tags` now opens Trends over time.
+
+Acquisition detail follows the sidebar filters and excludes public companies from success.
+It uses mature cohorts (at least five calendar years since YC batch) for industry, country, and
+team-size comparisons. Industry age-adjustment uses the selected mature population's age mix;
+industries need 50 companies, with five observations per represented age band for an adjusted
+rate. Countries need 40 mature companies. Current team size and location are descriptive,
+not validated predictors. Other tabs retain the broader acquired-or-public success definition.
+
+### Additional portfolio analysis
+
+Notebook-backed analyses appear in their subject tabs: **Success factors** includes age-band outcomes,
+mature-cohort industry success with age standardization, and country/current-team-size outcomes;
+**Company explorer** includes active-company hiring by size; **Trends over time** includes AI concentration
+with tag coverage. Tables include denominators, 95% Wilson intervals for crude success shares,
+and excluded/missing counts. Global filters also change the reference age mix for standardization.
+These snapshot associations are not causal predictions or investment returns. Shared calculations
+live in `src/notebook_stats.py` and are served by `/api/notebook`.
+
+### Tags and notebook/dashboard consistency
+
+The tag section in **Trends over time** (`/api/tags?grouping=year`, `era`, or `batch`) tracks a
+fixed top-20 tag vocabulary across cohorts in a percentage heatmap, with tag coverage alongside.
+It also shows each cohort's own top 20 and the overall top 20; **Show data** retains all tags.
+A company counts once per whitespace-trimmed tag;
+shares use all companies in the group, including those without tags. Multiple tags per company
+mean shares need not sum to 100%. Missing eras are included as **Unassigned era**.
+
+`notebooks/project_analysis.ipynb` is the analysis reference. Its original analyses are preserved;
+additional sections include every tag distribution, top-company counts/shares, acquisition-only
+results, yearly trends, and the flag/column reference used by the dashboard. It uses shared
+calculations in `src/tag_stats.py`, `src/acquisition_stats.py`, and `src/notebook_stats.py` and
+checks the original independently calculated notebook metrics against them. Its final cell
+checks the actual unfiltered dashboard API against the notebook tables. Sidebar filters on
+the website select subsets; the unfiltered view corresponds to the full notebook population.
+
+To refresh saved notebook charts and run those checks, select the repo's `.venv` Python kernel
+and **Restart Kernel and Run All**. The dev requirements include notebook execution dependencies.
+`tests/test_notebook_sync.py` also checks the original notebook calculations during pytest.
 
 ## Layout
 

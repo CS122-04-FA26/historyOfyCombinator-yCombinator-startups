@@ -70,7 +70,72 @@ export interface Outcomes {
   rows: OutcomeRow[];
 }
 
+export interface AcquisitionRow {
+  group: string;
+  n: number;
+  acquired: number;
+  rate: number;
+  adjusted_rate: number | null;
+}
+
+export interface Acquisitions {
+  snapshot: string;
+  companies: number;
+  acquired: number;
+  rate: number | null;
+  mature_companies: number;
+  mature_acquired: number;
+  mature_rate: number | null;
+  newest_mature_year: number;
+  age: AcquisitionRow[];
+  industry: AcquisitionRow[];
+  country: AcquisitionRow[];
+  team_size: AcquisitionRow[];
+  unknown_country: number;
+  small_country_companies: number;
+  unknown_team_size: number;
+}
+
+export interface TagDistribution {
+  label: string;
+  companies: number;
+  tagged: number;
+  distinct_tags: number;
+  tags: { tag: string; count: number; pct: number }[];
+}
+
+export interface TagResults {
+  all_time: TagDistribution;
+  grouping: "year" | "era" | "batch";
+  groups: TagDistribution[];
+}
+
+export interface NotebookOutcome {
+  group: string; n: number; successes: number; active: number; failures: number;
+  rate: number; low: number; high: number; adjusted_rate: number | null;
+}
+
+export interface NotebookResults {
+  companies: number; mature_companies: number;
+  age: NotebookOutcome[]; industry: NotebookOutcome[];
+  country: NotebookOutcome[]; team_size: NotebookOutcome[];
+  hiring: { group: string; n: number; known: number; hiring: number; rate: number | null }[];
+  ai: { year: number; n: number; known: number; missing: number; ai: number; rate: number | null }[];
+  unknown_country: number; small_country_companies: number; unknown_team_size: number;
+  active_unknown_size: number; unknown_hiring: number;
+}
+
+export interface TopCompanyShare {
+  cohort: string;
+  year: number;
+  companies: number;
+  top_companies: number;
+  pct_top: number;
+}
+
 export interface Trends {
+  top_by_year: TopCompanyShare[];
+  top_by_cohort: TopCompanyShare[];
   outcomes_by_year: { year: number; successful: number; surviving: number; failed: number }[];
   industry_share: { year: number; shares: Record<string, number> }[];
   ai_share: { year: number; pct_ai: number; tagged: number }[];

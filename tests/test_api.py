@@ -92,8 +92,76 @@ def test_outcomes_boolean_dimension_reads_yes_no():
     assert {r["group"] for r in o["rows"]} <= {"Yes", "No"}
 
 
+def test_subindustry_drilldown_preserves_full_paths():
+    from api.index import companies
+
+    result = get('/api/outcomes', dimension='subindustry', industry='Fintech', min_age=5, min_n=1)
+    df = companies()
+    expected = df[df['industry'].eq('Fintech') & df['batch_year'].le(2021)]
+    counts = expected.groupby('subindustry').size()
+    assert {r['group']: r['n'] for r in result['rows']} == counts.to_dict()
+    assert all(r['group'] == 'Fintech' or r['group'].startswith('Fintech -> ') for r in result['rows'])
+    for row in result['rows']:
+        group = expected[expected['subindustry'].eq(row['group'])]
+        assert row['successful'] == round(float(group['is_successful'].mean()) * 100, 1)
+
+
 def test_outcomes_unknown_dimension():
     assert client.get("/api/outcomes", params={"dimension": "nope"}).status_code == 422
+
+
+def test_acquisitions_report():
+    result = get("/api/acquisitions")
+    assert (result["companies"], result["acquired"], result["rate"]) == (5883, 778, 13.2)
+    assert (result["mature_companies"], result["mature_acquired"], result["mature_rate"]) == (3203, 669, 20.9)
+    assert [r["acquired"] for r in result["age"]] == [109, 314, 238, 117]
+    industries = {r["group"]: r for r in result["industry"]}
+    assert industries["B2B"] == {"group": "B2B", "n": 1366, "acquired": 342, "rate": 25.0, "adjusted_rate": 24.9}
+    assert industries["Healthcare"]["adjusted_rate"] == 16.1
+    assert industries["Industrials"]["adjusted_rate"] is None
+    countries = {r["group"]: r for r in result["country"]}
+    assert countries["USA"]["acquired"] == 549
+    assert countries["USA"]["rate"] == 23.8
+    assert sum(r["n"] for r in result["country"]) + result["unknown_country"] + result["small_country_companies"] == 3203
+    assert sum(r["n"] for r in result["team_size"]) + result["unknown_team_size"] == 3203
+    assert result["team_size"][2]["rate"] == 25.5
+
+
+def test_acquisitions_filters_and_empty():
+    result = get("/api/acquisitions", industry="B2B", year_max=2021)
+    assert (result["companies"], result["acquired"]) == (1366, 342)
+    assert result["industry"][0]["adjusted_rate"] == result["rate"]
+    abroad = get("/api/acquisitions", region="Outside US")
+    us = get("/api/acquisitions", region="United States")
+    assert abroad["acquired"] + us["acquired"] == 778
+    empty = get("/api/acquisitions", year_min=2030)
+    assert empty["companies"] == 0
+    assert empty["rate"] is None and empty["mature_rate"] is None
+    assert all(empty[key] == [] for key in ["age", "industry", "country", "team_size"])
+    young = get("/api/acquisitions", year_min=2025)
+    assert young["companies"] > 0 and young["mature_companies"] == 0
+    assert young["industry"] == []
+    # A filtered call must not mutate the cached data used by other requests.
+    assert get("/api/acquisitions")["acquired"] == 778
+
+
+def test_acquisition_definition_and_size_boundaries():
+    import pandas as pd
+    from src.acquisition_stats import acquisition_results
+
+    frame = pd.DataFrame({
+        "id": [1, 2, 3, 4], "industry": ["B2B"] * 4,
+        "outcome": ["Successful", "Successful", "Surviving", "Failed"],
+        "status": ["Acquired", "Public", "Active", "Inactive"],
+        "batch": ["Winter 2010"] * 4, "batch_year": [2010] * 4,
+        "country": ["USA", "USA", None, ""], "team_size": [500, 501, None, 0],
+    })
+    result = acquisition_results(frame)
+    assert result["acquired"] == 1 and result["rate"] == 25.0
+    assert result["unknown_country"] == 2
+    assert result["unknown_team_size"] == 2
+    assert [r["group"] for r in result["team_size"]] == ["101–500", "500+"]
+    assert "acquired" not in frame.columns
 
 
 def test_trends():
@@ -107,3 +175,28 @@ def test_trends():
 
     ai = {r["year"]: r["pct_ai"] for r in t["ai_share"]}
     assert ai[2025] == 78.0  # among tagged companies only
+
+
+def test_top_company_distribution():
+    from api.index import companies
+
+    for params in [{}, {"industry": "Fintech", "year_min": 2018}, {"region": "Outside US"}]:
+        result = get("/api/trends", **params)
+        df = companies()
+        if "industry" in params:
+            df = df[df["industry"].eq(params["industry"]) & df["batch_year"].ge(params["year_min"])]
+        if "region" in params:
+            df = df[~df["in_us"]]
+        for key, column in [("top_by_year", "batch_year"), ("top_by_cohort", "batch")]:
+            rows = result[key]
+            assert sum(r["companies"] for r in rows) == len(df)
+            assert sum(r["top_companies"] for r in rows) == int(df["top_company"].sum())
+            assert [r["year"] for r in rows] == sorted(r["year"] for r in rows)
+            assert len(rows) == df[column].nunique()
+            for row in rows:
+                group = df[df[column].astype(str).eq(row["cohort"])]
+                assert row["companies"] == len(group)
+                assert row["top_companies"] == int(group["top_company"].sum())
+                assert row["pct_top"] == round(float(group["top_company"].mean()) * 100, 1)
+    empty = get("/api/trends", year_min=2030)
+    assert empty["top_by_year"] == empty["top_by_cohort"] == []

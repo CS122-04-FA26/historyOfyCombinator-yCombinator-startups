@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiUrl, fmtInt, useApi, useDebounced, type Company, type CompanyPage, type Params } from "../api";
 import { DataTable, type Column } from "../charts/DataTable";
 import { Chips, Field, Radios, Section, Switch } from "../components/controls";
+import { HiringAnalysis } from "../components/PortfolioAnalysis";
 
 const SORTS = {
   "YC top company, then team size": "top",
@@ -54,7 +55,7 @@ const EXTRA_COLUMNS: Column<Company>[] = [
 ];
 
 export function HelpWanted({ filters, teamBuckets }: { filters: Params; teamBuckets: string[] }) {
-  const [hiringOnly, setHiringOnly] = useState(true);
+  const [hiringOnly, setHiringOnly] = useState(false);
   const [remoteOnly, setRemoteOnly] = useState(false);
   const [sizes, setSizes] = useState<string[]>([]);
   const [query, setQuery] = useState("");
@@ -114,7 +115,7 @@ export function HelpWanted({ filters, teamBuckets }: { filters: Params; teamBuck
 
   return (
     <section>
-      <Section kicker="Classifieds" title="Find a company to join" />
+      <Section kicker="Company explorer" title="Explore the companies behind the patterns" />
       <div className="controls">
         <div className="controls-switches">
           <Switch label="Hiring now" checked={hiringOnly} onChange={setHiringOnly} />
@@ -139,6 +140,27 @@ export function HelpWanted({ filters, teamBuckets }: { filters: Params; teamBuck
         </Field>
         <Switch label="More columns" checked={moreColumns} onChange={setMoreColumns} />
       </div>
+      <details className="caption">
+        <summary>Startup flags &amp; available columns</summary>
+        <p>
+          <strong>Signals:</strong> Top co. = YC’s top-company flag; Growth = the directory’s Growth stage;
+          Hiring = marked as hiring in the dataset. Flags reflect the 7 May 2026 snapshot, not live updates.
+        </p>
+        <p>
+          <strong>More columns:</strong> Subindustry, Stage (Early or Growth), Status (Active, Acquired,
+          Inactive or Public), and Remote (the dataset’s remote flag).
+        </p>
+        <p>
+          <strong>Other dataset flags:</strong> SF Bay Area, United States, and nonprofit.
+          Analysis also derives AI-focused from tags, successful from Acquired/Public status,
+          and failed from Inactive status. These are not additional table badges.
+        </p>
+        <p>
+          <strong>Other source columns:</strong> ID, slug, batch year, batch season, era, outcome,
+          team-size bucket, industry hierarchy, tags, city, region, country, geographic regions,
+          company age, launch date, and long description. These are not exposed by the More columns switch.
+        </p>
+      </details>
       {error && <p className="empty">Couldn't load companies: {error}</p>}
       {data && (
         <div ref={tableRef}>
@@ -152,6 +174,7 @@ export function HelpWanted({ filters, teamBuckets }: { filters: Params; teamBuck
           {pager && <div className="table-foot">{pager}</div>}
         </div>
       )}
+      <HiringAnalysis filters={filters} />
     </section>
   );
 }

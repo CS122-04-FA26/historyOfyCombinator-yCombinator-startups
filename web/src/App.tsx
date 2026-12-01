@@ -6,15 +6,21 @@ import { StatStrip } from "./components/StatStrip";
 import { HelpWanted } from "./views/HelpWanted";
 import { LongView } from "./views/LongView";
 import { WhoMakesIt } from "./views/WhoMakesIt";
+import { AcquisitionResults } from "./views/AcquisitionResults";
+import { Tags } from "./views/Tags";
 
 const TABS = [
-  { id: "help-wanted", label: "Help wanted" },
-  { id: "who-makes-it", label: "Who makes it" },
-  { id: "the-long-view", label: "The long view" },
+  { id: "who-makes-it", label: "Success factors" },
+  { id: "acquisition-results", label: "Acquisition detail" },
+  { id: "the-long-view", label: "Trends over time" },
+  { id: "help-wanted", label: "Company explorer" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
-const tabFromHash = (): TabId => TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? TABS[0].id;
+const tabFromHash = (): TabId => {
+  if (window.location.hash === "#tags") return "the-long-view";
+  return TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? TABS[0].id;
+};
 
 export default function App() {
   const { data: meta, error } = useApi<Meta>("/api/meta");
@@ -95,7 +101,8 @@ function Almanac({ meta }: { meta: Meta }) {
         <div role="tabpanel" className="panel">
           {tab === "help-wanted" && <HelpWanted filters={params} teamBuckets={meta.team_buckets} />}
           {tab === "who-makes-it" && <WhoMakesIt filters={params} dimensions={meta.dimensions} />}
-          {tab === "the-long-view" && <LongView filters={params} />}
+          {tab === "the-long-view" && <><LongView filters={params} /><Tags filters={params} /></>}
+          {tab === "acquisition-results" && <AcquisitionResults filters={params} />}
         </div>
       </main>
     </div>

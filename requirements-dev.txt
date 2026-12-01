@@ -4,3 +4,6 @@ uvicorn>=0.30
 pytest>=8
 httpx2>=2.16.1
 matplotlib>=3.8
+nbclient>=0.10
+nbformat>=5.10
+ipykernel>=6.29

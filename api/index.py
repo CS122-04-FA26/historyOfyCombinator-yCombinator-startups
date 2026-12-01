@@ -15,6 +15,9 @@ from pydantic import BaseModel
 # yc_data lives in src/ so the notebook and this API share one loader
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from yc_data import INDUSTRY_GROUPS, OUTCOMES, SNAPSHOT_YEAR, TEAM_BUCKETS, load_companies, outcome_rates  # noqa: E402
+from src.acquisition_stats import acquisition_results  # noqa: E402
+from src.notebook_stats import notebook_results  # noqa: E402
+from src.tag_stats import tag_results  # noqa: E402
 
 app = FastAPI(
     title="YC Almanac API",
@@ -83,14 +86,23 @@ def clean(value):
 # id -> (label, column, note). Boolean columns are reported as "Yes"/"No".
 DIMENSIONS = {
     "industry": ("Industry", "industry", None),
-    "subindustry": ("Subindustry", "subindustry_name", None),
+    "subindustry": (
+        "Subindustry", "subindustry",
+        "Full industry → subindustry paths prevent unrelated categories being merged. "
+        "Use the sidebar industry filter to drill down; lower the group-size threshold cautiously. "
+        "Small groups have more uncertain rates, and these comparisons are not age-adjusted.",
+    ),
     "country": ("Country", "country", None),
     "team_size": (
         "Team size (current)",
         "team_bucket",
         "Team size is today's headcount, not size at founding, so it partly reflects the outcome.",
     ),
-    "ai_focused": ("AI-focused", "is_ai", None),
+    "ai_focused": (
+        "AI-focused", "is_ai",
+        "Current AI tags may reflect later changes. No includes companies without tags, "
+        "so this is not a clean AI-versus-non-AI comparison or a causal effect.",
+    ),
     "sf_bay": ("SF Bay Area", "in_sf_bay", None),
     "remote": ("Remote", "is_remote", None),
     "batch_season": ("Batch season", "batch_season", None),
@@ -278,6 +290,50 @@ def outcomes(
     return Outcomes(companies=len(mature), newest_batch_year=SNAPSHOT_YEAR - min_age, rows=rows)
 
 
+# ---- /api/acquisitions -----------------------------------------------------
+
+
+class AcquisitionRow(BaseModel):
+    group: str
+    n: int
+    acquired: int
+    rate: float
+    adjusted_rate: float | None
+
+
+class Acquisitions(BaseModel):
+    snapshot: str
+    companies: int
+    acquired: int
+    rate: float | None
+    mature_companies: int
+    mature_acquired: int
+    mature_rate: float | None
+    newest_mature_year: int
+    age: list[AcquisitionRow]
+    industry: list[AcquisitionRow]
+    country: list[AcquisitionRow]
+    team_size: list[AcquisitionRow]
+    unknown_country: int
+    small_country_companies: int
+    unknown_team_size: int
+
+
+@app.get("/api/acquisitions", response_model=Acquisitions)
+def acquisitions(f: Filters) -> Acquisitions:
+    return Acquisitions(**acquisition_results(filtered(f)))
+
+
+@app.get("/api/tags")
+def tags(f: Filters, grouping: Literal["year", "era", "batch"] = "year") -> dict:
+    return tag_results(filtered(f), grouping)
+
+
+@app.get("/api/notebook")
+def notebook(f: Filters) -> dict:
+    return notebook_results(filtered(f))
+
+
 # ---- /api/trends -----------------------------------------------------------
 
 
@@ -299,17 +355,38 @@ class YearAi(BaseModel):
     tagged: int
 
 
+class TopCompanyShare(BaseModel):
+    cohort: str
+    year: int
+    companies: int
+    top_companies: int
+    pct_top: float
+
+
+def top_company_shares(df: pd.DataFrame, by: str) -> list[TopCompanyShare]:
+    rows = []
+    for cohort, group in df.groupby(by, sort=False):
+        rows.append(TopCompanyShare(
+            cohort=str(cohort), year=int(group["batch_year"].iloc[0]),
+            companies=len(group), top_companies=int(group["top_company"].sum()),
+            pct_top=round(float(group["top_company"].mean()) * 100, 1),
+        ))
+    return rows
+
+
 class Trends(BaseModel):
     outcomes_by_year: list[YearOutcomes]
     industry_share: list[YearShare]
     ai_share: list[YearAi]
+    top_by_year: list[TopCompanyShare]
+    top_by_cohort: list[TopCompanyShare]
 
 
 @app.get("/api/trends", response_model=Trends)
 def trends(f: Filters) -> Trends:
     df = filtered(f)
     if df.empty:
-        return Trends(outcomes_by_year=[], industry_share=[], ai_share=[])
+        return Trends(outcomes_by_year=[], industry_share=[], ai_share=[], top_by_year=[], top_by_cohort=[])
 
     counts = pd.crosstab(df["batch_year"], df["outcome"]).reindex(columns=OUTCOMES, fill_value=0)
     share = pd.crosstab(df["batch_year"], df["industry_group"], normalize="index").mul(100).round(1)
@@ -319,7 +396,10 @@ def trends(f: Filters) -> Trends:
     tagged = df[df["tag_list"].str.len() > 0]
     ai = tagged.groupby("batch_year")["is_ai"].agg(["mean", "size"])
 
+    ordered = df.sort_values("batch_sort", kind="stable")
     return Trends(
+        top_by_year=top_company_shares(ordered, "batch_year"),
+        top_by_cohort=top_company_shares(ordered, "batch"),
         outcomes_by_year=[
             YearOutcomes(year=int(y), successful=int(r["Successful"]), surviving=int(r["Surviving"]), failed=int(r["Failed"]))
             for y, r in counts.iterrows()

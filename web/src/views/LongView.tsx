@@ -5,7 +5,7 @@ import { StackedColumns, type ColumnDatum } from "../charts/StackedColumns";
 import { Section } from "../components/controls";
 import { INDUSTRY_COLORS, OUTCOME_COLORS, VERMILION } from "../theme";
 
-type AiRow = Trends["ai_share"][number];
+import { AiAnalysis } from "../components/PortfolioAnalysis";
 
 export function LongView({ filters }: { filters: Params }) {
   const { data, error, loading } = useApi<Trends>(apiUrl("/api/trends", filters));
@@ -41,6 +41,39 @@ export function LongView({ filters }: { filters: Params }) {
         ]}
       />
 
+      <Section kicker="YC top-company flag" title="Top companies by cohort and year" />
+      <LineChart
+        series={[{
+          key: "top", label: "Top-company share", color: VERMILION,
+          points: data.top_by_year.map((y) => ({ x: y.year, y: y.pct_top })),
+        }]}
+        ySuffix="%"
+        markers
+      />
+      <p className="caption">
+        Share of companies carrying YC’s top-company flag in the 7 May 2026 snapshot,
+        not their status when they joined YC. Newer cohorts have had less time to earn the flag.
+        Counts and percentages respect the global filters; zero-flag cohorts are included.
+      </p>
+      <ShowData<Trends["top_by_year"][number]>
+        rows={data.top_by_year}
+        columns={[
+          { label: "Batch year", value: (y) => y.year },
+          { label: "Companies", value: (y) => fmtInt(y.companies), numeric: true },
+          { label: "Top companies", value: (y) => fmtInt(y.top_companies), numeric: true },
+          { label: "Top share", value: (y) => `${y.pct_top.toFixed(1)}%`, numeric: true },
+        ]}
+      />
+      <ShowData<Trends["top_by_cohort"][number]>
+        rows={data.top_by_cohort}
+        columns={[
+          { label: "Cohort", value: (y) => y.cohort },
+          { label: "Companies", value: (y) => fmtInt(y.companies), numeric: true },
+          { label: "Top companies", value: (y) => fmtInt(y.top_companies), numeric: true },
+          { label: "Top share", value: (y) => `${y.pct_top.toFixed(1)}%`, numeric: true },
+        ]}
+      />
+
       <div className="two-up">
         <div>
           <Section kicker="Industry mix" title="Share of each batch year" />
@@ -57,25 +90,7 @@ export function LongView({ filters }: { filters: Params }) {
             ]}
           />
         </div>
-        <div>
-          <Section kicker="The AI wave" title="AI-focused share of each batch" />
-          <LineChart
-            series={[
-              { key: "ai", label: "AI-focused", color: VERMILION, points: data.ai_share.map((y) => ({ x: y.year, y: y.pct_ai })) },
-            ]}
-            ySuffix="%"
-            markers
-          />
-          <p className="caption">Share of companies with tags. Over half of 2026 companies have no tags yet.</p>
-          <ShowData<AiRow>
-            rows={data.ai_share}
-            columns={[
-              { label: "Batch year", value: (y) => y.year },
-              { label: "AI-focused %", value: (y) => y.pct_ai.toFixed(1), numeric: true },
-              { label: "Tagged companies", value: (y) => fmtInt(y.tagged), numeric: true },
-            ]}
-          />
-        </div>
+        <AiAnalysis filters={filters} />
       </div>
     </section>
   );
