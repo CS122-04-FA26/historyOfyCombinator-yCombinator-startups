@@ -82,14 +82,16 @@ export function HiringAnalysis({ filters }: { filters: Params }) {
 
 export function AiAnalysis({ filters }: { filters: Params }) {
   const { data, error, loading } = useAnalysis(filters);
-  if (error) return <p className="empty">Couldn't load AI concentration: {error}</p>;
-  if (!data) return null;
-  return <div className={loading ? "is-stale" : undefined}>
+  return <div className={loading && data ? "is-stale" : undefined} aria-busy={loading}>
     <Section kicker="The AI wave" title="AI-focused share of each batch" />
-    <LineChart series={[{ key: "ai", label: "AI among known tags", color: VERMILION,
-      points: data.ai.filter((r) => r.rate != null).map((r) => ({ x: r.year, y: r.rate! })) }]} ySuffix="%" markers />
+    {error && data && <p className="empty" role="alert">Couldn't load AI concentration: {error}</p>}
+    {data ? <LineChart series={[{ key: "ai", label: "AI among known tags", color: VERMILION,
+      points: data.ai.filter((r) => r.rate != null).map((r) => ({ x: r.year, y: r.rate! })) }]} ySuffix="%" markers /> :
+      <div className="chart chart-loading" role={error ? "alert" : "status"}>
+        {error ? `Couldn't load AI concentration: ${error}` : "Loading AI concentration…"}
+      </div>}
     <p className="caption">Exact matches to the project’s AI tag vocabulary, after trimming whitespace. The denominator excludes blank tags. Current tags need not describe products at admission; the latest year may be incomplete.</p>
-    <ShowData rows={data.ai} columns={[
+    <ShowData rows={data?.ai ?? []} columns={[
       { label: "Batch year", value: (r) => r.year },
       { label: "Companies", value: (r) => fmtInt(r.n), numeric: true },
       { label: "Known tags", value: (r) => fmtInt(r.known), numeric: true },
