@@ -10,13 +10,13 @@ def tag_results(data: pd.DataFrame, grouping: str = 'year') -> dict:
     df = data.sort_values('batch_sort', kind='stable').copy()
     df['tag_set'] = df['tags'].apply(normalize_tags).astype(object)
 
-    def distribution(frame, label, limit=None):
+    def distribution(frame, label):
         counts = Counter(tag for tags in frame['tag_set'] for tag in tags)
         ordered = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
         return dict(label=str(label), companies=len(frame),
                     tagged=int(frame['tag_set'].map(bool).sum()), distinct_tags=len(counts),
                     tags=[dict(tag=tag, count=count, pct=round(100*count/len(frame), 1))
-                          for tag, count in ordered[:limit]])
+                          for tag, count in ordered])
 
     column = {'year': 'batch_year', 'era': 'era', 'batch': 'batch'}[grouping]
     if grouping == 'era':

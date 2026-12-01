@@ -3,7 +3,7 @@ import { ShowData } from "../charts/DataTable";
 import { LineChart, type LineSeries } from "../charts/LineChart";
 import { StackedColumns, type ColumnDatum } from "../charts/StackedColumns";
 import { Section } from "../components/controls";
-import { INDUSTRY_COLORS, OUTCOME_COLORS, VERMILION } from "../theme";
+import { INDUSTRY_COLORS, OUTCOME_SERIES, VERMILION } from "../theme";
 
 export function LongView({ filters }: { filters: Params }) {
   const { data, error, loading } = useApi<Trends>(apiUrl("/api/trends", filters));
@@ -27,7 +27,7 @@ export function LongView({ filters }: { filters: Params }) {
   return (
     <section className={loading ? "is-stale" : undefined}>
       <Section kicker="By the year" title="Every batch, and how it turned out" />
-      <StackedColumns data={columns} series={OUTCOMES.map((o) => ({ key: o, label: o, color: OUTCOME_COLORS[o] }))} />
+      <StackedColumns data={columns} series={OUTCOME_SERIES} />
       <p className="caption">
         Early years are small partly because the directory lists fewer of the companies that shut down long ago.
       </p>

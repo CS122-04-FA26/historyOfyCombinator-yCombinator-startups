@@ -24,6 +24,9 @@ for setup and run commands. There is no Streamlit app or static JSON export step
 
 ## Statistics and definitions
 
+`src/analysis.py` shares population preparation, age standardization, and missing-data
+coverage between the acquisition-only and broader outcome analyses.
+
 - `/api/meta`, `/api/summary`, `/api/companies`: metadata, headline counts, explorer.
 - `/api/outcomes`, `/api/trends`: broad outcomes and yearly trends.
 - `/api/notebook`: `src/notebook_stats.py` computes age, age-adjusted industry,

@@ -1,11 +1,9 @@
-import { apiUrl, fmtInt, useApi, type NotebookOutcome, type NotebookResults, type Params } from "../api";
+import { apiUrl, fmtInt, fmtShare as pct, useApi, type NotebookOutcome, type NotebookResults, type Params } from "../api";
 import { ShowData } from "../charts/DataTable";
 import { LineChart } from "../charts/LineChart";
 import { StackedBarsH } from "../charts/StackedBarsH";
 import { Section } from "./controls";
-import { OUTCOME_COLORS, VERMILION } from "../theme";
-
-const pct = (n: number | null) => n == null ? "—" : `${n.toFixed(1)}%`;
+import { OUTCOME_SERIES, VERMILION } from "../theme";
 const useAnalysis = (filters: Params) => useApi<NotebookResults>(apiUrl("/api/notebook", filters));
 
 function OutcomePanel({ title, note, rows, adjusted = false }: {
@@ -19,7 +17,7 @@ function OutcomePanel({ title, note, rows, adjusted = false }: {
         rows={rows.map((r) => ({ label: r.group, n: r.n, values: {
           Successful: 100 * r.successes / r.n, Surviving: 100 * r.active / r.n, Failed: 100 * r.failures / r.n,
         } }))}
-        series={(["Successful", "Surviving", "Failed"] as const).map((key) => ({ key, label: key, color: OUTCOME_COLORS[key] }))}
+        series={OUTCOME_SERIES}
       />
       <ShowData rows={rows} columns={[
         { label: "Group", value: (r) => r.group },

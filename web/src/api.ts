@@ -168,7 +168,7 @@ export function apiUrl(path: string, params: Params = {}): string {
   return s ? `${path}?${s}` : path;
 }
 
-export async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} from ${url}`);
   return res.json();
@@ -219,6 +219,7 @@ export function useDebounced<T>(value: T, ms = 250): T {
 
 export const fmtInt = (x: number) => x.toLocaleString("en-US");
 export const fmtPct = (x: number | null) => (x == null ? "–" : `${Math.round(x)}%`);
+export const fmtShare = (x: number | null) => x == null ? "—" : `${x.toFixed(1)}%`;
 
 export function toRoman(n: number): string {
   let out = "";

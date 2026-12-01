@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { OUTCOMES, apiUrl, fmtInt, useApi, type Dimension, type OutcomeRow, type Outcomes, type Params } from "../api";
 import { ShowData } from "../charts/DataTable";
-import { StackedBarsH, type Series } from "../charts/StackedBarsH";
+import { StackedBarsH } from "../charts/StackedBarsH";
 import { Section, Select, Slider } from "../components/controls";
-import { OUTCOME_COLORS } from "../theme";
+import { OUTCOME_SERIES } from "../theme";
 import { OutcomeAnalysis } from "../components/PortfolioAnalysis";
-
-const SERIES: Series[] = OUTCOMES.map((o) => ({ key: o, label: o, color: OUTCOME_COLORS[o] }));
 
 const pctOf = (r: OutcomeRow) => ({ Successful: r.successful, Surviving: r.surviving, Failed: r.failed });
 
@@ -50,7 +48,7 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
             <p className="empty">No groups match. Lower the minimum age or group size.</p>
           ) : (
             <>
-              <StackedBarsH series={SERIES} rows={data.rows.map((r) => ({ label: r.group, n: r.n, values: pctOf(r) }))} />
+              <StackedBarsH series={OUTCOME_SERIES} rows={data.rows.map((r) => ({ label: r.group, n: r.n, values: pctOf(r) }))} />
               <ShowData<OutcomeRow>
                 rows={data.rows}
                 columns={[

@@ -1,9 +1,7 @@
-import { apiUrl, fmtInt, useApi, type AcquisitionRow, type Acquisitions, type Params } from "../api";
+import { apiUrl, fmtInt, fmtShare as percent, useApi, type AcquisitionRow, type Acquisitions, type Params } from "../api";
 import { DataTable } from "../charts/DataTable";
 import { Section } from "../components/controls";
 import { StatStrip } from "../components/StatStrip";
-
-const percent = (value: number | null) => value == null ? "—" : `${value.toFixed(1)}%`;
 
 function ResultsGroup({ title, note, rows, adjusted = false }: {
   title: string; note: string; rows: AcquisitionRow[]; adjusted?: boolean;

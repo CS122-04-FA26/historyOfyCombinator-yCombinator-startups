@@ -3,18 +3,12 @@ import math
 
 import pandas as pd
 
-from .acquisition_stats import AGE_LABELS, SIZE_LABELS
-from .yc_data import AI_TAGS, SNAPSHOT_YEAR, clean_companies, normalize_tags
+from .analysis import adjusted_industry_rates, analysis_population, coverage_counts
+from .yc_data import AI_TAGS, normalize_tags
 
 
 def notebook_results(data: pd.DataFrame) -> dict:
-    df = clean_companies(data)
-    df['age'] = SNAPSHOT_YEAR - df['batch_year']
-    df['age_band'] = pd.cut(df['age'], [-1, 4, 9, 14, float('inf')], labels=AGE_LABELS)
-    df['success'] = df['outcome'].eq('Successful')
-    df['size_group'] = pd.cut(pd.to_numeric(df['team_size'], errors='coerce'),
-                              [0, 5, 10, 25, 100, 500, float('inf')], labels=SIZE_LABELS)
-    mature = df.loc[df['age'].ge(5)].copy()
+    df, mature = analysis_population(data)
 
     def rows(frame, column, minimum=1):
         result = []
@@ -34,14 +28,10 @@ def notebook_results(data: pd.DataFrame) -> dict:
         return result
 
     industries = rows(mature, 'industry', 50)
-    weights = mature['age_band'].value_counts(normalize=True, sort=False)
-    weights = weights[weights.gt(0)]
+    adjusted = adjusted_industry_rates(mature)
     for row in industries:
-        cells = mature.loc[mature['industry'].eq(row['group'])].groupby(
-            'age_band', observed=True)['success'].agg(['size', 'mean']).reindex(weights.index)
-        if len(weights) and cells['size'].ge(5).all():
-            row['adjusted_rate'] = float(cells['mean'].mul(weights).sum() * 100)
-    mature['country'] = mature['country'].astype('string').str.strip().replace('', pd.NA)
+        rate = adjusted.get(row['group'])
+        row['adjusted_rate'] = float(rate) if pd.notna(rate) else None
     countries = rows(mature, 'country', 40)
     active = df.loc[df['status'].eq('Active')].copy()
     active['hiring_flag'] = pd.to_numeric(active['is_hiring'], errors='coerce').where(lambda s: s.isin([0, 1]))
@@ -61,8 +51,6 @@ def notebook_results(data: pd.DataFrame) -> dict:
                        ai=count, rate=100*count/known if known else None))
     return dict(companies=len(df), mature_companies=len(mature), age=rows(df, 'age_band'),
                 industry=industries, country=countries, team_size=rows(mature, 'size_group'),
-                hiring=hiring, ai=ai, unknown_country=int(mature['country'].isna().sum()),
-                small_country_companies=int(mature['country'].notna().sum())-sum(r['n'] for r in countries),
-                unknown_team_size=int(mature['size_group'].isna().sum()),
+                hiring=hiring, ai=ai, **coverage_counts(mature, countries),
                 active_unknown_size=int(active['size_group'].isna().sum()),
                 unknown_hiring=int(active['hiring_flag'].isna().sum()))

@@ -83,7 +83,6 @@ def load_companies(db_path: Path = DB_PATH) -> pd.DataFrame:
     # sqlite stores bools as 0/1
     for col in ["top_company", "in_sf_bay", "in_us", "is_remote", "is_hiring", "nonprofit"]:
         df[col] = df[col].astype(bool)
-    df["batch_year"] = df["batch_year"].astype(int)
     df["company_age"] = df["company_age"].astype(int)
 
     df["is_successful"] = df["outcome"].eq("Successful")

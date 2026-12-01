@@ -300,7 +300,6 @@ a {
   height: 6px;
   border-top: 3px solid var(--ink);
   border-bottom: 1px solid var(--ink);
-  transform-origin: left;
 }
 
 /* ---- stat strip: reflows by its own width ------------------------------------ */
@@ -893,12 +892,6 @@ input[type="range"] {
 }
 
 /* ---- charts -------------------------------------------------------------------------- */
-.two-up {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  gap: 0 3rem;
-}
-
 .chart {
   margin-top: 0.5rem;
 }
