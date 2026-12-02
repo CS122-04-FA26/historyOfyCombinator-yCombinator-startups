@@ -1,149 +1,185 @@
 # History of Y Combinator
 
-CS122 project. What factors are indicators of a successful Y Combinator startup?
+**Research question:** What factors are indicators/predictors of a successful startup?
+For the report, success means **acquired**. The dashboard also provides a separate,
+explicitly labeled **acquired-or-public** outcome definition for comparison.
+These are descriptive associations, not validated predictions or causal effects.
 
-Team: Tiffany Tran, Abhiram Segu
+CS122 project · Tiffany Tran and Abhiram Segu
 
-## Dataset
+## Requirements
 
-Y Combinator Startups Full Directory 2005-2026, from Kaggle:
-https://www.kaggle.com/datasets/alibekmamyrbay/y-combinator-startups-full-directory-20052026
+- Python 3.10+ and `pip`.
+- Node.js **20.19+ (20.x)** or **22.12+** (Vite's requirement), and npm.
+- Internet access for the initial dependency and dataset downloads.
 
-5,884 companies, 31 columns, one CSV. The CSV is not committed. Download it with the steps below.
-
-**License and attribution.** The dataset is by `alibekmamyrbay` on Kaggle and licensed
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `web/public/data/companies.json`
-was an adapted version (derived columns added, the Y Combinator row removed) shared under the
-same CC BY-SA 4.0 license; it was removed once the API took over serving data, but remains in
-the git history. Data served by the API is adapted the same way and under the same license. The code in this repo is under the repo's LICENSE file.
+Commands below run from the repository root on macOS/Linux. On Windows, use
+`.venv\Scripts\` in place of `.venv/bin/`.
 
 ## Setup
 
-Create the virtual environment and install the dependencies (`requirements.txt` is what the
-API needs at runtime; `requirements-dev.txt` adds the dev server, tests, and the notebook):
-
-```
+```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-```
-
-Download the pinned dataset version (shared with the API fallback) into `data/`, then load it into SQLite (`data/yc_startups.db`). The dataset is
-public, so no Kaggle account is needed. (`.env.example` holds optional credentials in case Kaggle
-ever requires them.)
-
-```
 .venv/bin/python setup/download_data.py
 .venv/bin/python setup/load_db.py
+cd web
+npm ci
 ```
 
-## Web dashboard
+`requirements.txt` contains API runtime dependencies; `requirements-dev.txt` adds
+the local server, tests, plotting, and notebook execution tools. `npm ci` installs
+frontend dependencies from `web/package-lock.json`.
 
-A React frontend (`web/`) over a Python FastAPI backend (`api/index.py`). The backend does all the
-filtering and statistics with pandas, reusing `src/yc_data.py`; the frontend only displays results.
+The public dataset needs no Kaggle account. `.env.example` documents optional
+credentials; if needed, copy it to `.env`, which is ignored by Git.
 
-Run both locally (two terminals; Node 20+):
+## Run the app
 
-```
+Use two terminals, starting in the repository root:
+
+**Backend**
+```bash
 .venv/bin/uvicorn api.index:app --reload --port 8123
 ```
 
-```
+**Frontend**
+```bash
 cd web
-npm install
 npm run dev
 ```
 
-Vite forwards `/api` requests to port 8123. Interactive API docs are at
-http://127.0.0.1:8123/docs. Endpoints: `/api/meta`, `/api/summary`, `/api/companies`,
-`/api/outcomes`, `/api/trends`, `/api/acquisitions`; all take the global filters `industry` (repeatable),
-`year_min`, `year_max`, `region`.
+Open the URL Vite prints, usually **http://localhost:5173**. Vite proxies `/api`
+to port 8123; interactive API documentation is at **http://127.0.0.1:8123/docs**.
 
-Data source, in order: `data/yc_startups.db`, else a CSV in `data/`, else a download from Kaggle
-(pinned to version 1). Nothing has to be committed for deploys.
+| Tab | Content | Direct URL fragment |
+| --- | --- | --- |
+| Success factors | Interactive outcome comparisons; age, age-adjusted industry, country, and team-size analysis | `#who-makes-it` |
+| Acquisition detail | Acquisition-only results by age, industry, country, and team size | `#acquisition-results` |
+| Trends over time | Cohort outcomes, top-company shares, and industry mix | `#the-long-view` |
+| AI & tags | AI concentration, selectable-tag trends, optional heatmap, and cohort/all-time rankings | `#tags` |
+| Company explorer | Searchable, paginated companies, recruiting filters, and hiring by team size | `#help-wanted` |
 
-Tests (they check the API against numbers verified in pandas):
+Sidebar filters apply across tabs; **Reset filters** restores the full portfolio.
+Tab selection is stored in the URL hash; filter selections are not encoded in the URL.
+For subindustries, select an industry in the sidebar and choose
+**Success factors → Compare by → Subindustry**. Company-table controls affect only
+the explorer table, not the portfolio hiring chart beneath it.
 
-```
+## Data and statistical definitions
+
+Source: [Y Combinator Startups Full Directory 2005–2026](https://www.kaggle.com/datasets/alibekmamyrbay/y-combinator-startups-full-directory-20052026),
+by `alibekmamyrbay`. Dataset **version 1**, snapshot **2026-05-07**, contains 5,884
+records and 31 columns. Cleaning leaves 5,883 companies, excluding YC's own entry.
+
+- `src/yc_data.py::clean_companies` is shared by the notebook and dashboard. It
+  normalizes IDs/labels and outcomes, rejects missing required fields and invalid
+  or inconsistent batches, and deduplicates company IDs. Source files are unchanged.
+- **Acquisition detail** counts only `Acquired` as success. Other success metrics
+  count `Acquired` or `Public`; active companies remain unresolved.
+- **Mature** means at least five calendar years since the YC batch at the snapshot,
+  not years since founding. Report industry comparisons require 50 mature companies;
+  countries require 40. Industry age standardization uses the filtered mature
+  population's 5–9, 10–14, and 15+ year mix, requiring at least five companies per
+  represented age band. The interactive outcome chart has its own age/sample controls.
+- Wilson intervals describe uncertainty in crude success shares, not adjusted shares,
+  selection bias, or missing-data bias. Current headcount, location, tags, and hiring
+  may reflect outcomes rather than predict them. There are no revenue or funding figures.
+- **AI** and **Artificial Intelligence** are merged under **Artificial Intelligence**,
+  counting each company once even if both tags occur. Other trimmed labels stay distinct.
+  Tag shares use all companies in each group; multi-label shares need not sum to 100%.
+  AI-concentration shares instead use companies with known tags.
+- The tag trend selector uses the selected population's top 20 tags; each cohort's
+  ranking has its own top 20. The year/era/batch dropdown sits beneath its cohort
+  heading. **Show data** retains the full rankings. Missing eras are **Unassigned era**.
+
+The loader prefers `data/yc_startups.db`, then a local `yc_companies_*.csv`, then a
+Kaggle download pinned by `KAGGLE_DATASET` in `src/yc_data.py`. Both download paths
+use that constant. Existing local files take precedence over downloads. After
+changing CSV data, rerun `setup/load_db.py` and restart the backend to clear its
+in-memory cache. Raw CSV/SQLite data is ignored by Git.
+
+## Notebook and validation
+
+`notebooks/project_analysis.ipynb` contains the analysis, saved tables and graphs,
+and checks against the actual dashboard API. Open it in a notebook-capable editor,
+select the repository's `.venv` Python environment, then **Restart Kernel and Run All**.
+It runs from either the repository root or `notebooks/`. A notebook UI (such as VS Code's
+Jupyter extension) is separate from the execution dependencies installed above.
+
+```bash
+# API values, filters, cleaning, tag normalization, and notebook/dashboard consistency
 .venv/bin/pytest
+
+# Type-check the frontend
+cd web
+npm run typecheck
+
+# Type-check and generate the production bundle in web/dist/
+npm run build
 ```
 
-### Deploy on Vercel
+`tests/test_notebook_sync.py` executes the notebook's original analysis cells and
+compares independently computed metrics with shared dashboard calculations. The
+notebook's final cells additionally verify API parity when the whole notebook runs.
 
-Import the repo in Vercel and keep the Root Directory as the repo root; `vercel.json` builds
-`web/` and runs `api/index.py` as a Python function. The function downloads the dataset into
-`/tmp` on its first request (about a second), then serves from memory.
+## Code map
 
-Five subject tabs keep the focus on associations with startup success:
+| Path | Responsibility |
+| --- | --- |
+| `setup/download_data.py`, `setup/load_db.py` | Download the pinned CSV; load SQLite |
+| `src/yc_data.py` | Loading, shared cleaning, tag normalization, derived columns, constants |
+| `src/analysis.py` | Shared report populations, age adjustment, missing-data coverage |
+| `src/acquisition_stats.py` | Acquisition-only statistics |
+| `src/notebook_stats.py` | Broader outcome, Wilson interval, hiring, and AI statistics |
+| `src/tag_stats.py` | Normalized tag counts and cohort distributions |
+| `api/index.py` | FastAPI routes, global filters, response models, cached data |
+| `web/src/api.ts` | Typed API contracts, request hooks, formatting |
+| `web/src/views/`, `web/src/components/` | Tabs, shared analysis panels, filters, page layout |
+| `web/src/charts/` | Responsive charts, tooltips, accessible data tables |
+| `web/src/styles.css`, `web/src/theme.ts` | Layout, typography, surfaces, chart palette |
+| `notebooks/project_analysis.ipynb`, `tests/` | Analysis reference and regression tests |
+| `docs/architecture.md` | Data flow and implementation notes |
+| `vercel.json` | Production build and routing |
 
-- **Success factors:** acquired-or-public outcomes by industry, subindustry, geography, size,
-  AI tagging and other features; maturity controls, uncertainty and age-adjusted industry shares.
-- **Acquisition detail:** a separate acquisition-only definition, compared by age, industry,
-  country and team size, with explicit limitations.
-- **Trends over time:** cohort outcomes, top-company shares, and industry mix.
-- **AI & tags:** AI concentration and tag-prevalence heatmaps across years/eras/batches,
-  cohort detail and overall tag rankings.
-- **Company explorer:** inspect companies behind the patterns, including subindustry/status
-  columns, search and recruiting filters, plus active-company hiring by size.
+### API
 
-For a subindustry drill-down, select a parent industry in the sidebar, then choose
-**Success factors → Compare by → Subindustry**. Full source hierarchy paths avoid merging
-unrelated niches. Minimum age and sample-size controls apply; small groups remain uncertain.
-Legacy section URLs still work; `#tags` opens the dedicated AI & tags tab.
+All data endpoints except `/api/meta` accept `industry` (repeatable), `year_min`,
+`year_max`, and `region` (`Anywhere`, `SF Bay Area`, `United States`, `Outside US`).
+See `/docs` for response schemas, defaults, and parameter limits.
 
-Acquisition detail follows the sidebar filters and excludes public companies from success.
-It uses mature cohorts (at least five calendar years since YC batch) for industry, country, and
-team-size comparisons. Industry age-adjustment uses the selected mature population's age mix;
-industries need 50 companies, with five observations per represented age band for an adjusted
-rate. Countries need 40 mature companies. Current team size and location are descriptive,
-not validated predictors. Other tabs retain the broader acquired-or-public success definition.
+| Endpoint | Purpose / additional controls |
+| --- | --- |
+| `/api/meta` | Dataset metadata and available filter/dimension values |
+| `/api/summary` | Portfolio counts and headline rates |
+| `/api/companies` | Explorer; `q`, `hiring`, `remote`, repeatable `team_size`, `sort`, `offset`, `limit` |
+| `/api/outcomes` | Interactive comparisons; `dimension`, `min_age`, `min_n` |
+| `/api/trends` | Yearly outcomes, industry/AI shares, top-company shares |
+| `/api/acquisitions` | Acquisition-only report statistics |
+| `/api/notebook` | Notebook-backed outcome, hiring, and AI statistics |
+| `/api/tags` | Full tag distributions; `grouping=year`, `era`, or `batch` |
 
-### Additional portfolio analysis
+When changing statistical definitions, update the shared Python modules, notebook
+explanations/results, frontend labels/contracts, and regression tests together.
+Keep `web/src/api.ts` aligned with `api/index.py` response models.
 
-Notebook-backed analyses appear in their subject tabs: **Success factors** includes age-band outcomes,
-mature-cohort industry success with age standardization, and country/current-team-size outcomes;
-**Company explorer** includes active-company hiring by size; **AI & tags** includes AI concentration
-with tag coverage. Tables include denominators, 95% Wilson intervals for crude success shares,
-and excluded/missing counts. Global filters also change the reference age mix for standardization.
-These snapshot associations are not causal predictions or investment returns. Shared calculations
-live in `src/notebook_stats.py` and are served by `/api/notebook`.
+## Deploy and troubleshoot
 
-### Tags and notebook/dashboard consistency
+Import the repository into Vercel with the **repository root** as Root Directory.
+`vercel.json` runs `npm ci` and the frontend build in `web/`, serves `web/dist/`,
+and routes API requests to the Python function. On a cold start without local data,
+the function downloads the pinned dataset to `/tmp` and caches the loaded frame in
+memory. Cold starts require network access and may be slower than subsequent requests.
 
-The tag section in **AI & tags** (`/api/tags?grouping=year`, `era`, or `batch`) offers a
-selectable-tag trend chart from the top-20 vocabulary, with coverage in **Show data**.
-An expandable heatmap compares all 20 tags with wider, scrollable cells.
-The cohort selector sits directly under the cohort's **Top 20 tags** heading; the overall
-ranking follows. **Show data** retains all tags.
-Tags are whitespace-trimmed and **AI** is merged into **Artificial Intelligence**.
-A company with either or both labels counts once under **Artificial Intelligence**;
-other labels remain distinct. The notebook and dashboard use the same normalization.
-Shares use all companies in the group, including those without tags. Multiple tags per company
-mean shares need not sum to 100%. Missing eras are included as **Unassigned era**.
+- **Cannot reach API / proxy error:** start the backend on port 8123 and check `/docs`.
+- **No companies:** reset sidebar filters; for comparisons, lower age/sample thresholds.
+- **Changes to data not visible:** reload SQLite from the intended CSV and restart the backend.
+- **Notebook imports fail:** select the project's `.venv` and start from the repo or notebook folder.
+- **Vite rejects Node:** use a Node version meeting the requirements above.
 
-`notebooks/project_analysis.ipynb` is the analysis reference. It and the dashboard use
-`src/yc_data.py::clean_companies` for the same normalization, required-field checks, valid-batch
-checks, and ID deduplication without changing the source database. Its original analyses are preserved;
-additional sections include every tag distribution, top-company counts/shares, acquisition-only
-results, yearly trends, and the flag/column reference used by the dashboard. It uses shared
-calculations in `src/tag_stats.py`, `src/acquisition_stats.py`, and `src/notebook_stats.py` and
-checks the original independently calculated notebook metrics against them. Its final cell
-checks the actual unfiltered dashboard API against the notebook tables. Sidebar filters on
-the website select subsets; the unfiltered view corresponds to the full notebook population.
+## License and attribution
 
-To refresh saved notebook charts and run those checks, select the repo's `.venv` Python kernel
-and **Restart Kernel and Run All**. The dev requirements include notebook execution dependencies.
-`tests/test_notebook_sync.py` also checks the original notebook calculations during pytest.
-
-## Layout
-
-- `data/` downloaded CSV and SQLite db, ignored by git
-- `notebooks/` exploratory analysis
-- `setup/download_data.py` pulls the Kaggle dataset into `data/`
-- `setup/load_db.py` loads the CSV into `data/yc_startups.db`
-- `src/yc_data.py` loads the data and adds derived columns (shared by the API and the notebook)
-- `api/index.py` FastAPI backend; `tests/test_api.py` its tests
-- `web/` React frontend: `src/api.ts` typed API client, `src/views/` one file per tab,
-  `src/charts/` SVG chart components, `src/theme.ts` + `src/styles.css` the look
-- `vercel.json` Vercel build and routing
-- `docs/architecture.md` current data flow, endpoints, and validation
-- `docs/archive/react-migration-plan.md` historical migration notes (not current instructions)
+Data and adapted API/notebook data are licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+with attribution to `alibekmamyrbay` on Kaggle. Adaptations include cleaning, derived
+columns, tag normalization, and aggregations. Adapted data is shared under the same
+license. Project code is covered by [LICENSE](LICENSE).

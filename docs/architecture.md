@@ -32,7 +32,9 @@ coverage between the acquisition-only and broader outcome analyses.
 - `/api/notebook`: `src/notebook_stats.py` computes age, age-adjusted industry,
   geography, current team size, active-company hiring, and AI metrics.
 - `/api/acquisitions`: `src/acquisition_stats.py` counts **acquired only** as success.
-- `/api/tags`: `src/tag_stats.py` counts exact, trimmed tags per company.
+- `/api/tags`: `src/tag_stats.py` counts trimmed tags per company after merging
+  `AI` into `Artificial Intelligence`. `src/yc_data.py::normalize_tags` provides the
+  same per-company deduplication to the loader and notebook metrics.
 
 Other success metrics count **acquired or public**. Keep these definitions explicit
 in labels and tests. Mature cohorts are at least five calendar years past their YC
@@ -47,5 +49,5 @@ its original descriptive tables, and checks them against dashboard statistics.
 Other tests cover API values, filtering, missingness, cleaning, and metric definitions.
 Run `.venv/bin/pytest` and `cd web && npm run build` before publishing changes.
 
-The [migration plan](archive/react-migration-plan.md) is preserved only as historical
-context; its old commands and data contracts are not maintained.
+The maintained setup, endpoint reference, code map, and troubleshooting guide are
+in [README](../README.md). Obsolete migration instructions are available in Git history.
