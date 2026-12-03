@@ -25,10 +25,10 @@ for setup and run commands. There is no Streamlit app or static JSON export step
 ## Statistics and definitions
 
 `src/analysis.py` shares population preparation, age standardization, and missing-data
-coverage between the acquisition-only and broader outcome analyses.
+coverage between the acquisition detail and four-category outcome analyses.
 
 - `/api/meta`, `/api/summary`, `/api/companies`: metadata, headline counts, explorer.
-- `/api/outcomes`, `/api/trends`: broad outcomes and yearly trends.
+- `/api/outcomes`, `/api/trends`: acquired, active, inactive, and public outcomes and yearly trends.
 - `/api/notebook`: `src/notebook_stats.py` computes age, age-adjusted industry,
   geography, current team size, active-company hiring, and AI metrics.
 - `/api/acquisitions`: `src/acquisition_stats.py` counts **acquired only** as success.
@@ -36,8 +36,10 @@ coverage between the acquisition-only and broader outcome analyses.
   `AI` into `Artificial Intelligence`. `src/yc_data.py::normalize_tags` provides the
   same per-company deduplication to the loader and notebook metrics.
 
-Other success metrics count **acquired or public**. Keep these definitions explicit
-in labels and tests. Mature cohorts are at least five calendar years past their YC
+All success metrics count **acquired only**. The source's combined acquired/public
+outcome is reclassified using company status in `clean_companies`. Public companies
+remain a separate category and stay in denominators; API `successful` fields mean
+acquired, while `public` fields account for public companies. Keep labels and tests aligned. Mature cohorts are at least five calendar years past their YC
 batch at the fixed snapshot year. Current headcount, location, tags, and hiring
 flags are descriptive measurements, not validated pre-outcome predictors.
 

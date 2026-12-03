@@ -76,7 +76,7 @@ function Almanac({ meta }: { meta: Meta }) {
         <StatStrip
           stats={[
             { label: "Companies in view", value: summary ? fmtInt(summary.companies) : "…" },
-            { label: "Acquired or public", value: summary ? fmtPct(summary.pct_successful) : "…", accent: true },
+            { label: "Acquired", value: summary ? fmtPct(summary.pct_successful) : "…", accent: true },
             { label: "Shut down", value: summary ? fmtPct(summary.pct_failed) : "…" },
             { label: "Hiring now", value: summary ? fmtInt(summary.hiring) : "…" },
           ]}

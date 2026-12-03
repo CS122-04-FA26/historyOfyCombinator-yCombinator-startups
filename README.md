@@ -1,8 +1,8 @@
 # History of Y Combinator
 
 **Research question:** What factors are indicators/predictors of a successful startup?
-For the report, success means **acquired**. The dashboard also provides a separate,
-explicitly labeled **acquired-or-public** outcome definition for comparison.
+Success means **acquired** throughout the report, notebook, dashboard, and API.
+Public companies are reported separately and never counted as acquired successes.
 These are descriptive associations, not validated predictions or causal effects.
 
 CS122 project · Tiffany Tran and Abhiram Segu
@@ -55,7 +55,7 @@ to port 8123; interactive API documentation is at **http://127.0.0.1:8123/docs**
 | Tab | Content | Direct URL fragment |
 | --- | --- | --- |
 | Success factors | Interactive outcome comparisons; age, age-adjusted industry, country, and team-size analysis | `#who-makes-it` |
-| Acquisition detail | Acquisition-only results by age, industry, country, and team size | `#acquisition-results` |
+| Acquisition detail | Focused acquisition-rate comparisons by age, industry, country, and team size | `#acquisition-results` |
 | Trends over time | Cohort outcomes, top-company shares, and industry mix | `#the-long-view` |
 | AI & tags | AI concentration, selectable-tag trends, optional heatmap, and cohort/all-time rankings | `#tags` |
 | Company explorer | Searchable, paginated companies, recruiting filters, and hiring by team size | `#help-wanted` |
@@ -75,15 +75,18 @@ records and 31 columns. Cleaning leaves 5,883 companies, excluding YC's own entr
 - `src/yc_data.py::clean_companies` is shared by the notebook and dashboard. It
   normalizes IDs/labels and outcomes, rejects missing required fields and invalid
   or inconsistent batches, and deduplicates company IDs. Source files are unchanged.
-- **Acquisition detail** counts only `Acquired` as success. Other success metrics
-  count `Acquired` or `Public`; active companies remain unresolved.
+- **Success** always means `Acquired`; **failure** means `Inactive`. Active companies
+  remain unresolved, and `Public` is a separate outcome. All four categories remain
+  in group denominators. The source's acquired-or-public `Successful` label is
+  reclassified using company status before analysis; source files are unchanged.
+  API fields named `successful` and `pct_successful` now refer to acquisition only.
 - **Mature** means at least five calendar years since the YC batch at the snapshot,
   not years since founding. Report industry comparisons require 50 mature companies;
   countries require 40. Industry age standardization uses the filtered mature
   population's 5–9, 10–14, and 15+ year mix, requiring at least five companies per
   represented age band. The interactive outcome chart has its own age/sample controls.
-- Wilson intervals describe uncertainty in crude success shares, not adjusted shares,
-  selection bias, or missing-data bias. Current headcount, location, tags, and hiring
+- Rates describe this fixed dataset, with company counts and minimum group sizes
+  provided for context; they are not population estimates. Current headcount, location, tags, and hiring
   may reflect outcomes rather than predict them. There are no revenue or funding figures.
 - **AI** and **Artificial Intelligence** are merged under **Artificial Intelligence**,
   counting each company once even if both tags occur. Other trimmed labels stay distinct.
@@ -131,7 +134,7 @@ notebook's final cells additionally verify API parity when the whole notebook ru
 | `src/yc_data.py` | Loading, shared cleaning, tag normalization, derived columns, constants |
 | `src/analysis.py` | Shared report populations, age adjustment, missing-data coverage |
 | `src/acquisition_stats.py` | Acquisition-only statistics |
-| `src/notebook_stats.py` | Broader outcome, Wilson interval, hiring, and AI statistics |
+| `src/notebook_stats.py` | Four-category outcome, hiring, and AI statistics |
 | `src/tag_stats.py` | Normalized tag counts and cohort distributions |
 | `api/index.py` | FastAPI routes, global filters, response models, cached data |
 | `web/src/api.ts` | Typed API contracts, request hooks, formatting |

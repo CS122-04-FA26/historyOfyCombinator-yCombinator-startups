@@ -1,5 +1,5 @@
 // Print-ink palette, validated against the CSS paper background (#f2eadb).
-import { OUTCOMES } from "./api";
+import { OUTCOMES, OUTCOME_LABELS } from "./api";
 
 export const VERMILION = "#e2541a";
 const TEAL = "#0e8f80";
@@ -12,9 +12,10 @@ const OUTCOME_COLORS = {
   Successful: VERMILION,
   Surviving: TEAL,
   Failed: PRUSSIAN,
+  Public: PLUM,
 };
 
-export const OUTCOME_SERIES = OUTCOMES.map((key) => ({ key, label: key, color: OUTCOME_COLORS[key] }));
+export const OUTCOME_SERIES = OUTCOMES.map((key) => ({ key, label: OUTCOME_LABELS[key], color: OUTCOME_COLORS[key] }));
 
 export const INDUSTRY_COLORS: Record<string, string> = {
   B2B: PRUSSIAN,

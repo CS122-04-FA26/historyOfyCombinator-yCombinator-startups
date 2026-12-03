@@ -9,7 +9,7 @@ from .yc_data import SNAPSHOT_YEAR
 
 
 def acquisition_results(data: pd.DataFrame) -> dict:
-    df, mature = analysis_population(data, acquired_only=True)
+    df, mature = analysis_population(data)
 
     def rows(frame, group, minimum=1):
         grouped = frame.groupby(group, observed=True)["success"].agg(["size", "sum"])

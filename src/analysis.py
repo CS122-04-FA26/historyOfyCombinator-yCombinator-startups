@@ -7,9 +7,9 @@ AGE_LABELS = ["0–4 years", "5–9 years", "10–14 years", "15+ years"]
 SIZE_LABELS = ["1–5", "6–10", "11–25", "26–100", "101–500", "500+"]
 
 
-def analysis_population(data: pd.DataFrame, *, acquired_only: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
+def analysis_population(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     df = clean_companies(data)
-    df["success"] = df["status"].eq("Acquired") if acquired_only else df["outcome"].eq("Successful")
+    df["success"] = df["outcome"].eq("Successful")
     df["age"] = SNAPSHOT_YEAR - df["batch_year"]
     df["age_band"] = pd.cut(df["age"], [-1, 4, 9, 14, float("inf")], labels=AGE_LABELS)
     df["size_group"] = pd.cut(pd.to_numeric(df["team_size"], errors="coerce"),

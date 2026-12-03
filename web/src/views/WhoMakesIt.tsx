@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { OUTCOMES, apiUrl, fmtInt, useApi, type Dimension, type OutcomeRow, type Outcomes, type Params } from "../api";
+import { OUTCOMES, OUTCOME_LABELS, apiUrl, fmtInt, useApi, type Dimension, type OutcomeRow, type Outcomes, type Params } from "../api";
 import { ShowData } from "../charts/DataTable";
 import { StackedBarsH } from "../charts/StackedBarsH";
 import { Section, Select, Slider } from "../components/controls";
 import { OUTCOME_SERIES } from "../theme";
 import { OutcomeAnalysis } from "../components/PortfolioAnalysis";
 
-const pctOf = (r: OutcomeRow) => ({ Successful: r.successful, Surviving: r.surviving, Failed: r.failed });
+const pctOf = (r: OutcomeRow) => ({ Successful: r.successful, Surviving: r.surviving, Failed: r.failed, Public: r.public });
 
 export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimensions: Dimension[] }) {
   const [dimLabel, setDimLabel] = useState(dimensions[0].label);
@@ -22,7 +22,7 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
     <section>
       <Section kicker="Outcomes" title="Which features are associated with success?">
         <p className="lede">
-          Compare acquired-or-public, active, and inactive shares across company features.
+          Success means acquired. Compare acquired, active, inactive, and public shares across company features.
           Cohort age matters: these are associations, not causal predictors or investment returns.
         </p>
       </Section>
@@ -42,7 +42,7 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
         <div className={loading ? "is-stale" : undefined}>
           <p className="caption">
             {fmtInt(data.companies)} companies from batches {data.newest_batch_year} and earlier · {data.rows.length}{" "}
-            {data.rows.length === 1 ? "group" : "groups"} shown, sorted by % acquired or public
+            {data.rows.length === 1 ? "group" : "groups"} shown, sorted by % acquired
           </p>
           {data.rows.length === 0 ? (
             <p className="empty">No groups match. Lower the minimum age or group size.</p>
@@ -53,7 +53,7 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
                 rows={data.rows}
                 columns={[
                   { label: dimLabel, value: (r) => r.group },
-                  ...OUTCOMES.map((o) => ({ label: `${o} %`, value: (r: OutcomeRow) => pctOf(r)[o].toFixed(1), numeric: true })),
+                  ...OUTCOMES.map((o) => ({ label: `${OUTCOME_LABELS[o]} %`, value: (r: OutcomeRow) => pctOf(r)[o].toFixed(1), numeric: true })),
                   { label: "n", value: (r) => fmtInt(r.n), numeric: true },
                 ]}
               />

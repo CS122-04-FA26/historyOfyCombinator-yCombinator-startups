@@ -1,4 +1,4 @@
-import { OUTCOMES, apiUrl, fmtInt, useApi, type Params, type Trends } from "../api";
+import { OUTCOMES, OUTCOME_LABELS, apiUrl, fmtInt, useApi, type Params, type Trends } from "../api";
 import { ShowData } from "../charts/DataTable";
 import { LineChart, type LineSeries } from "../charts/LineChart";
 import { StackedColumns, type ColumnDatum } from "../charts/StackedColumns";
@@ -13,7 +13,7 @@ export function LongView({ filters }: { filters: Params }) {
 
   const columns: ColumnDatum[] = data.outcomes_by_year.map((y) => ({
     x: y.year,
-    values: { Successful: y.successful, Surviving: y.surviving, Failed: y.failed },
+    values: { Successful: y.successful, Surviving: y.surviving, Failed: y.failed, Public: y.public },
   }));
 
   const groups = Object.keys(INDUSTRY_COLORS).filter((g) => data.industry_share.some((y) => (y.shares[g] ?? 0) > 0));
@@ -35,7 +35,7 @@ export function LongView({ filters }: { filters: Params }) {
         rows={columns}
         columns={[
           { label: "Batch year", value: (d) => d.x },
-          ...OUTCOMES.map((o) => ({ label: o, value: (d: ColumnDatum) => fmtInt(d.values[o]), numeric: true })),
+          ...OUTCOMES.map((o) => ({ label: OUTCOME_LABELS[o], value: (d: ColumnDatum) => fmtInt(d.values[o]), numeric: true })),
         ]}
       />
 

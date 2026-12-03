@@ -35,6 +35,20 @@ def test_cleaning_normalizes_rejects_and_deduplicates_without_mutation():
     assert clean_companies(frame.iloc[:0]).empty
 
 
+def test_cleaner_separates_public_from_acquired_success():
+    frame = pd.DataFrame({
+        'id': [1, 2, 3, 4], 'industry': ['B2B'] * 4,
+        'batch': ['Winter 2010'] * 4, 'batch_year': [2010] * 4,
+        'outcome': ['Successful', 'Successful', 'Surviving', 'Failed'],
+        'status': ['Acquired', 'Public', 'Active', 'Inactive'],
+    })
+    before = frame.copy(deep=True)
+    result = clean_companies(frame)
+    assert result['outcome'].tolist() == ['Successful', 'Public', 'Surviving', 'Failed']
+    pd.testing.assert_frame_equal(clean_companies(result), result)
+    pd.testing.assert_frame_equal(frame, before)
+
+
 def test_normalize_tags_merges_only_the_ai_alias():
     assert normalize_tags(' AI ; Artificial Intelligence;AI;AI Assistant;Generative AI;SaaS ') == [
         'AI Assistant', 'Artificial Intelligence', 'Generative AI', 'SaaS',

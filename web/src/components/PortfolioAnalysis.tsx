@@ -15,18 +15,18 @@ function OutcomePanel({ title, note, rows, adjusted = false }: {
     {!rows.length ? <p className="empty">No eligible groups match the filters.</p> : <>
       <StackedBarsH
         rows={rows.map((r) => ({ label: r.group, n: r.n, values: {
-          Successful: 100 * r.successes / r.n, Surviving: 100 * r.active / r.n, Failed: 100 * r.failures / r.n,
+          Successful: 100 * r.successes / r.n, Surviving: 100 * r.active / r.n, Failed: 100 * r.failures / r.n, Public: 100 * r.public / r.n,
         } }))}
         series={OUTCOME_SERIES}
       />
       <ShowData rows={rows} columns={[
         { label: "Group", value: (r) => r.group },
         { label: "Companies", value: (r) => fmtInt(r.n), numeric: true },
-        { label: "Acquired/public", value: (r) => fmtInt(r.successes), numeric: true },
+        { label: "Acquired", value: (r) => fmtInt(r.successes), numeric: true },
         { label: "Active", value: (r) => fmtInt(r.active), numeric: true },
         { label: "Inactive", value: (r) => fmtInt(r.failures), numeric: true },
+        { label: "Public", value: (r) => fmtInt(r.public), numeric: true },
         { label: "Success share", value: (r) => pct(r.rate), numeric: true },
-        { label: "95% Wilson interval", value: (r) => `${pct(r.low)}–${pct(r.high)}`, nowrap: true },
         ...(adjusted ? [{ label: "Age-adjusted share", value: (r: NotebookOutcome) => pct(r.adjusted_rate), numeric: true }] : []),
       ]} />
     </>}
@@ -40,15 +40,15 @@ export function OutcomeAnalysis({ filters }: { filters: Params }) {
   return <div className={loading ? "is-stale" : undefined}>
     <p className="caption">
       Detailed comparisons: {fmtInt(data.companies)} cleaned companies; {fmtInt(data.mature_companies)} in mature cohorts (batch ≤ 2021).
-      Snapshot: 7 May 2026. Success means acquired or public, not valuation or returns.
-      Current size and location may reflect outcomes. Wilson intervals describe binomial uncertainty,
-      not directory selection or missing-data bias. These panels use a fixed five-year maturity cutoff,
+      Snapshot: 7 May 2026. Success means acquired; public companies are separate, not valuation or returns.
+      Current size and location may reflect outcomes. Rates describe this dataset, not all startups;
+      company counts and minimum group sizes provide context. These panels use a fixed five-year maturity cutoff,
       independent of the comparison controls above; sidebar filters still apply.
     </p>
     <OutcomePanel title="Outcomes by batch age" rows={data.age}
       note="Calendar years since YC batch, not founding age. Older cohorts have longer follow-up; active outcomes remain unresolved. Bars show percentages." />
     <OutcomePanel title="Mature industry success, age-adjusted" rows={data.industry} adjusted
-      note="Industries need ≥50 mature companies. Adjusted shares use the filtered mature population’s age mix (5–9, 10–14, 15+ years), with ≥5 companies in every represented band. A dash means insufficient coverage. Intervals apply only to crude shares; stacked bars are unadjusted." />
+      note="Industries need ≥50 mature companies. Adjusted shares use the filtered mature population’s age mix (5–9, 10–14, 15+ years), with ≥5 companies in every represented band. A dash means insufficient coverage. Stacked bars are unadjusted." />
     <OutcomePanel title="Mature outcomes by country" rows={data.country}
       note={`Current country, not founding location; ≥40 mature companies. Unknown country: ${fmtInt(data.unknown_country)}; below threshold: ${fmtInt(data.small_country_companies)}. Not age- or industry-adjusted.`} />
     <OutcomePanel title="Mature outcomes by current team size" rows={data.team_size}

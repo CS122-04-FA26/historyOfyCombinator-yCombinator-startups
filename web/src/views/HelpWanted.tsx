@@ -152,7 +152,7 @@ export function HelpWanted({ filters, teamBuckets }: { filters: Params; teamBuck
         </p>
         <p>
           <strong>Other dataset flags:</strong> SF Bay Area, United States, and nonprofit.
-          Analysis also derives AI-focused from tags, successful from Acquired/Public status,
+          Analysis also derives AI-focused from tags, successful from Acquired status,
           and failed from Inactive status. These are not additional table badges.
         </p>
         <p>

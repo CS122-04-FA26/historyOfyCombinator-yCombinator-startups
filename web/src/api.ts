@@ -1,7 +1,8 @@
 // Typed client for the FastAPI backend (api/index.py). Keep these types in sync with its models.
 import { useEffect, useState } from "react";
 
-export const OUTCOMES = ["Successful", "Surviving", "Failed"] as const;
+export const OUTCOMES = ["Successful", "Surviving", "Failed", "Public"] as const;
+export const OUTCOME_LABELS = { Successful: "Acquired", Surviving: "Active", Failed: "Inactive", Public: "Public" };
 export type Outcome = (typeof OUTCOMES)[number];
 
 export const REGIONS = ["Anywhere", "SF Bay Area", "United States", "Outside US"] as const;
@@ -62,6 +63,7 @@ export interface OutcomeRow {
   successful: number;
   surviving: number;
   failed: number;
+  public: number;
 }
 
 export interface Outcomes {
@@ -111,8 +113,8 @@ export interface TagResults {
 }
 
 export interface NotebookOutcome {
-  group: string; n: number; successes: number; active: number; failures: number;
-  rate: number; low: number; high: number; adjusted_rate: number | null;
+  group: string; n: number; successes: number; active: number; failures: number; public: number;
+  rate: number; adjusted_rate: number | null;
 }
 
 export interface NotebookResults {
@@ -136,7 +138,7 @@ export interface TopCompanyShare {
 export interface Trends {
   top_by_year: TopCompanyShare[];
   top_by_cohort: TopCompanyShare[];
-  outcomes_by_year: { year: number; successful: number; surviving: number; failed: number }[];
+  outcomes_by_year: { year: number; successful: number; surviving: number; failed: number; public: number }[];
   industry_share: { year: number; shares: Record<string, number> }[];
   ai_share: { year: number; pct_ai: number; tagged: number }[];
 }

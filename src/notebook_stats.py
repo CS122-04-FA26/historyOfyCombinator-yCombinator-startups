@@ -1,6 +1,4 @@
 """Dashboard versions of the notebook's descriptive metrics."""
-import math
-
 import pandas as pd
 
 from .analysis import adjusted_industry_rates, analysis_population, coverage_counts
@@ -17,13 +15,11 @@ def notebook_results(data: pd.DataFrame) -> dict:
             if n < minimum:
                 continue
             successes = int(group['success'].sum())
-            p, z = successes / n, 1.96
-            center = (p + z*z/(2*n)) / (1 + z*z/n)
-            half = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / (1 + z*z/n)
             result.append(dict(group=str(label), n=n, successes=successes,
                                active=int(group['outcome'].eq('Surviving').sum()),
                                failures=int(group['outcome'].eq('Failed').sum()),
-                               rate=100*p, low=100*(center-half), high=100*(center+half),
+                               public=int(group['outcome'].eq('Public').sum()),
+                               rate=100*(successes/n),
                                adjusted_rate=None))
         return result
 

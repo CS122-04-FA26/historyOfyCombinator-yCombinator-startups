@@ -27,7 +27,7 @@ def test_meta():
 def test_summary_unfiltered():
     s = get("/api/summary")
     assert s["companies"] == 5883
-    assert round(s["pct_successful"]) == 14
+    assert s["pct_successful"] == 13.2
     assert round(s["pct_failed"]) == 18
     assert s["hiring"] == 1458
 
@@ -35,7 +35,7 @@ def test_summary_unfiltered():
 def test_summary_filters():
     s = get("/api/summary", industry="Fintech")
     assert s["companies"] == 622
-    assert round(s["pct_successful"]) == 13
+    assert s["pct_successful"] == 12.5
 
     several = get("/api/summary", industry=["Fintech", "Healthcare"])
     assert several["companies"] == 622 + get("/api/summary", industry="Healthcare")["companies"]
@@ -45,6 +45,20 @@ def test_summary_filters():
 
     us, abroad = get("/api/summary", region="United States"), get("/api/summary", region="Outside US")
     assert us["companies"] + abroad["companies"] == 5883
+
+
+def test_success_definition_is_acquired_across_endpoints():
+    for params in [{}, {'industry': 'Fintech'}, {'year_min': 2015}, {'region': 'Outside US'}]:
+        summary = get('/api/summary', **params)
+        acquisitions = get('/api/acquisitions', **params)
+        stats = get('/api/notebook', **params)
+        trends = get('/api/trends', **params)
+        assert summary['pct_successful'] == acquisitions['rate']
+        assert sum(r['successes'] for r in stats['age']) == acquisitions['acquired']
+        assert sum(r['successful'] for r in trends['outcomes_by_year']) == acquisitions['acquired']
+        for row in stats['age']:
+            assert row['successes'] + row['active'] + row['failures'] + row['public'] == row['n']
+    assert sum(r['public'] for r in get('/api/notebook')['age']) == 23
 
 
 def test_summary_empty():
@@ -82,9 +96,10 @@ def test_outcomes_by_industry():
     rows = {r["group"]: r for r in o["rows"]}
     assert len(rows) == 8
     assert o["rows"][0]["group"] == "B2B"
-    assert (rows["B2B"]["successful"], rows["B2B"]["n"]) == (25.5, 1366)
+    assert (rows["B2B"]["successful"], rows["B2B"]["n"]) == (25.0, 1366)
     assert rows["Consumer"]["failed"] == 44.5
-    assert rows["Healthcare"]["successful"] == 12.6
+    assert rows["Healthcare"]["successful"] == 11.5
+    assert all(abs(sum(r[k] for k in ['successful', 'surviving', 'failed', 'public']) - 100) < 0.3 for r in o['rows'])
 
 
 def test_outcomes_boolean_dimension_reads_yes_no():
@@ -168,8 +183,10 @@ def test_trends():
     t = get("/api/trends")
     years = [y["year"] for y in t["outcomes_by_year"]]
     assert years == sorted(years) and years[0] == 2005 and years[-1] == 2026
-    assert sum(y["successful"] + y["surviving"] + y["failed"] for y in t["outcomes_by_year"]) == 5883
+    assert sum(y["successful"] + y["surviving"] + y["failed"] + y["public"] for y in t["outcomes_by_year"]) == 5883
 
+    assert sum(y['successful'] for y in t['outcomes_by_year']) == 778
+    assert sum(y['public'] for y in t['outcomes_by_year']) == 23
     for row in t["industry_share"]:
         assert abs(sum(row["shares"].values()) - 100) < 0.5
 

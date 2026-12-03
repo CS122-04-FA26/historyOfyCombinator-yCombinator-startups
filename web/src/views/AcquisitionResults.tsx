@@ -50,7 +50,7 @@ export function AcquisitionResults({ filters }: { filters: Params }) {
           These descriptive associations are not validated predictions or evidence of causation.
         </p>
       </Section>
-      <p className="caption">The statistics above this tab use acquired-or-public success. All results below use acquisition only and follow the sidebar filters.</p>
+      <p className="caption">Success means acquired throughout the dashboard. These acquisition comparisons follow the sidebar filters.</p>
       {error && <p className="empty" role="alert">Couldn't load acquisition results: {error}</p>}
       {loading && !data && <p className="status">Calculating acquisition results…</p>}
       {data && <div className={loading ? "is-stale" : undefined}>

@@ -256,9 +256,10 @@ def list_companies(
 class OutcomeRow(BaseModel):
     group: str
     n: int
-    successful: float
+    successful: float  # acquired only
     surviving: float
     failed: float
+    public: float
 
 
 class Outcomes(BaseModel):
@@ -284,7 +285,7 @@ def outcomes(
         mature[col] = mature[col].map({True: "Yes", False: "No"})
 
     rows = [] if mature.empty else [
-        OutcomeRow(group=str(group), n=int(r["n"]), successful=r["Successful"], surviving=r["Surviving"], failed=r["Failed"])
+        OutcomeRow(group=str(group), n=int(r["n"]), successful=r["Successful"], surviving=r["Surviving"], failed=r["Failed"], public=r["Public"])
         for group, r in outcome_rates(mature, col, min_n=min_n).iterrows()
     ]
     return Outcomes(companies=len(mature), newest_batch_year=SNAPSHOT_YEAR - min_age, rows=rows)
@@ -339,9 +340,10 @@ def notebook(f: Filters) -> dict:
 
 class YearOutcomes(BaseModel):
     year: int
-    successful: int
+    successful: int  # acquired only
     surviving: int
     failed: int
+    public: int
 
 
 class YearShare(BaseModel):
@@ -401,7 +403,7 @@ def trends(f: Filters) -> Trends:
         top_by_year=top_company_shares(ordered, "batch_year"),
         top_by_cohort=top_company_shares(ordered, "batch"),
         outcomes_by_year=[
-            YearOutcomes(year=int(y), successful=int(r["Successful"]), surviving=int(r["Surviving"]), failed=int(r["Failed"]))
+            YearOutcomes(year=int(y), successful=int(r["Successful"]), surviving=int(r["Surviving"]), failed=int(r["Failed"]), public=int(r["Public"]))
             for y, r in counts.iterrows()
         ],
         industry_share=[
