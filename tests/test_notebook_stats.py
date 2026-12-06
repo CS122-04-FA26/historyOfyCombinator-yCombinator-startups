@@ -19,7 +19,7 @@ def test_notebook_api_and_filters():
         if 'region' in params:
             df = df[~df['in_us']]
         for dimension in ['age', 'industry', 'country', 'team_size']:
-            assert all(set(row) == {'group', 'n', 'successes', 'active', 'failures', 'public', 'rate', 'adjusted_rate'}
+            assert all(set(row) == {'group', 'n', 'successes', 'active', 'failures', 'rate', 'adjusted_rate'}
                        for row in result[dimension])
         assert result['companies'] == len(df)
         assert result['mature_companies'] == int(df['batch_year'].le(2021).sum())
@@ -47,12 +47,11 @@ def test_definitions_and_missing_values():
     before = frame.copy(deep=True)
     result = notebook_results(frame)
     pd.testing.assert_frame_equal(frame, before)
-    assert result['age'][0]['successes'] == 1  # Public is separate, never successful.
-    assert result['age'][0]['public'] == 1
-    assert result['age'][0]['rate'] == 20
+    assert result['age'][0]['successes'] == 2  # Both Acquired and Public are successful.
+    assert result['age'][0]['rate'] == 40
     for dimension in ['age', 'industry', 'country', 'team_size']:
         for row in result[dimension]:
-            assert set(row) == {'group', 'n', 'successes', 'active', 'failures', 'public', 'rate', 'adjusted_rate'}
+            assert set(row) == {'group', 'n', 'successes', 'active', 'failures', 'rate', 'adjusted_rate'}
     assert result['unknown_country'] == 2
     assert result['unknown_team_size'] == 2
     assert [r['group'] for r in result['team_size']] == ['6–10', '101–500', '500+']

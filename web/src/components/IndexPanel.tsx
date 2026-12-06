@@ -65,7 +65,7 @@ export function IndexPanel({
           on Kaggle, snapshot {snapshot}, licensed{" "}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Adapted: derived columns added,
           the Y Combinator row removed. The adapted data is shared under the same license. “Successful” means acquired
-          only; public companies are separate. There are no revenue or funding figures.
+          or public. There are no revenue or funding figures.
         </p>
       </div>
     </aside>

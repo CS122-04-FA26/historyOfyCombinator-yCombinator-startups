@@ -35,7 +35,7 @@ def test_cleaning_normalizes_rejects_and_deduplicates_without_mutation():
     assert clean_companies(frame.iloc[:0]).empty
 
 
-def test_cleaner_separates_public_from_acquired_success():
+def test_cleaner_counts_public_and_acquired_as_success():
     frame = pd.DataFrame({
         'id': [1, 2, 3, 4], 'industry': ['B2B'] * 4,
         'batch': ['Winter 2010'] * 4, 'batch_year': [2010] * 4,
@@ -44,7 +44,7 @@ def test_cleaner_separates_public_from_acquired_success():
     })
     before = frame.copy(deep=True)
     result = clean_companies(frame)
-    assert result['outcome'].tolist() == ['Successful', 'Public', 'Surviving', 'Failed']
+    assert result['outcome'].tolist() == ['Successful', 'Successful', 'Surviving', 'Failed']
     pd.testing.assert_frame_equal(clean_companies(result), result)
     pd.testing.assert_frame_equal(frame, before)
 

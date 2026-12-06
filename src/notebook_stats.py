@@ -18,7 +18,6 @@ def notebook_results(data: pd.DataFrame) -> dict:
             result.append(dict(group=str(label), n=n, successes=successes,
                                active=int(group['outcome'].eq('Surviving').sum()),
                                failures=int(group['outcome'].eq('Failed').sum()),
-                               public=int(group['outcome'].eq('Public').sum()),
                                rate=100*(successes/n),
                                adjusted_rate=None))
         return result

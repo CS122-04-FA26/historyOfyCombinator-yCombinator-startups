@@ -1,8 +1,8 @@
 // Typed client for the FastAPI backend (api/index.py). Keep these types in sync with its models.
 import { useEffect, useState } from "react";
 
-export const OUTCOMES = ["Successful", "Surviving", "Failed", "Public"] as const;
-export const OUTCOME_LABELS = { Successful: "Acquired", Surviving: "Active", Failed: "Inactive", Public: "Public" };
+export const OUTCOMES = ["Successful", "Surviving", "Failed"] as const;
+export const OUTCOME_LABELS = { Successful: "Acquired or public", Surviving: "Active", Failed: "Inactive" };
 export type Outcome = (typeof OUTCOMES)[number];
 
 export const REGIONS = ["Anywhere", "SF Bay Area", "United States", "Outside US"] as const;
@@ -63,7 +63,6 @@ export interface OutcomeRow {
   successful: number;
   surviving: number;
   failed: number;
-  public: number;
 }
 
 export interface Outcomes {
@@ -72,27 +71,27 @@ export interface Outcomes {
   rows: OutcomeRow[];
 }
 
-export interface AcquisitionRow {
+export interface SuccessRow {
   group: string;
   n: number;
-  acquired: number;
+  successful: number;
   rate: number;
   adjusted_rate: number | null;
 }
 
-export interface Acquisitions {
+export interface SuccessDetails {
   snapshot: string;
   companies: number;
-  acquired: number;
+  successful: number;
   rate: number | null;
   mature_companies: number;
-  mature_acquired: number;
+  mature_successful: number;
   mature_rate: number | null;
   newest_mature_year: number;
-  age: AcquisitionRow[];
-  industry: AcquisitionRow[];
-  country: AcquisitionRow[];
-  team_size: AcquisitionRow[];
+  age: SuccessRow[];
+  industry: SuccessRow[];
+  country: SuccessRow[];
+  team_size: SuccessRow[];
   unknown_country: number;
   small_country_companies: number;
   unknown_team_size: number;
@@ -113,7 +112,7 @@ export interface TagResults {
 }
 
 export interface NotebookOutcome {
-  group: string; n: number; successes: number; active: number; failures: number; public: number;
+  group: string; n: number; successes: number; active: number; failures: number;
   rate: number; adjusted_rate: number | null;
 }
 
@@ -138,7 +137,7 @@ export interface TopCompanyShare {
 export interface Trends {
   top_by_year: TopCompanyShare[];
   top_by_cohort: TopCompanyShare[];
-  outcomes_by_year: { year: number; successful: number; surviving: number; failed: number; public: number }[];
+  outcomes_by_year: { year: number; successful: number; surviving: number; failed: number }[];
   industry_share: { year: number; shares: Record<string, number> }[];
   ai_share: { year: number; pct_ai: number; tagged: number }[];
 }

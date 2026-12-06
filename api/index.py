@@ -15,7 +15,7 @@ from pydantic import BaseModel
 # Use the same package imports as the notebook and statistics modules.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.yc_data import INDUSTRY_GROUPS, OUTCOMES, SNAPSHOT_YEAR, TEAM_BUCKETS, load_companies, outcome_rates  # noqa: E402
-from src.acquisition_stats import acquisition_results  # noqa: E402
+from src.success_stats import success_results  # noqa: E402
 from src.notebook_stats import notebook_results  # noqa: E402
 from src.tag_stats import tag_results  # noqa: E402
 
@@ -256,10 +256,9 @@ def list_companies(
 class OutcomeRow(BaseModel):
     group: str
     n: int
-    successful: float  # acquired only
+    successful: float  # acquired or public
     surviving: float
     failed: float
-    public: float
 
 
 class Outcomes(BaseModel):
@@ -285,44 +284,45 @@ def outcomes(
         mature[col] = mature[col].map({True: "Yes", False: "No"})
 
     rows = [] if mature.empty else [
-        OutcomeRow(group=str(group), n=int(r["n"]), successful=r["Successful"], surviving=r["Surviving"], failed=r["Failed"], public=r["Public"])
+        OutcomeRow(group=str(group), n=int(r["n"]), successful=r["Successful"], surviving=r["Surviving"], failed=r["Failed"])
         for group, r in outcome_rates(mature, col, min_n=min_n).iterrows()
     ]
     return Outcomes(companies=len(mature), newest_batch_year=SNAPSHOT_YEAR - min_age, rows=rows)
 
 
-# ---- /api/acquisitions -----------------------------------------------------
+# ---- /api/success ----------------------------------------------------------
 
 
-class AcquisitionRow(BaseModel):
+class SuccessRow(BaseModel):
     group: str
     n: int
-    acquired: int
+    successful: int
     rate: float
     adjusted_rate: float | None
 
 
-class Acquisitions(BaseModel):
+class SuccessDetails(BaseModel):
     snapshot: str
     companies: int
-    acquired: int
+    successful: int
     rate: float | None
     mature_companies: int
-    mature_acquired: int
+    mature_successful: int
     mature_rate: float | None
     newest_mature_year: int
-    age: list[AcquisitionRow]
-    industry: list[AcquisitionRow]
-    country: list[AcquisitionRow]
-    team_size: list[AcquisitionRow]
+    age: list[SuccessRow]
+    industry: list[SuccessRow]
+    country: list[SuccessRow]
+    team_size: list[SuccessRow]
     unknown_country: int
     small_country_companies: int
     unknown_team_size: int
 
 
-@app.get("/api/acquisitions", response_model=Acquisitions)
-def acquisitions(f: Filters) -> Acquisitions:
-    return Acquisitions(**acquisition_results(filtered(f)))
+@app.get("/api/acquisitions", response_model=SuccessDetails, include_in_schema=False)
+@app.get("/api/success", response_model=SuccessDetails)
+def success(f: Filters) -> SuccessDetails:
+    return SuccessDetails(**success_results(filtered(f)))
 
 
 @app.get("/api/tags")
@@ -340,10 +340,9 @@ def notebook(f: Filters) -> dict:
 
 class YearOutcomes(BaseModel):
     year: int
-    successful: int  # acquired only
+    successful: int  # acquired or public
     surviving: int
     failed: int
-    public: int
 
 
 class YearShare(BaseModel):
@@ -403,7 +402,7 @@ def trends(f: Filters) -> Trends:
         top_by_year=top_company_shares(ordered, "batch_year"),
         top_by_cohort=top_company_shares(ordered, "batch"),
         outcomes_by_year=[
-            YearOutcomes(year=int(y), successful=int(r["Successful"]), surviving=int(r["Surviving"]), failed=int(r["Failed"]), public=int(r["Public"]))
+            YearOutcomes(year=int(y), successful=int(r["Successful"]), surviving=int(r["Surviving"]), failed=int(r["Failed"]))
             for y, r in counts.iterrows()
         ],
         industry_share=[

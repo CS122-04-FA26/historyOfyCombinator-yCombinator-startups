@@ -15,17 +15,16 @@ function OutcomePanel({ title, note, rows, adjusted = false }: {
     {!rows.length ? <p className="empty">No eligible groups match the filters.</p> : <>
       <StackedBarsH
         rows={rows.map((r) => ({ label: r.group, n: r.n, values: {
-          Successful: 100 * r.successes / r.n, Surviving: 100 * r.active / r.n, Failed: 100 * r.failures / r.n, Public: 100 * r.public / r.n,
+          Successful: 100 * r.successes / r.n, Surviving: 100 * r.active / r.n, Failed: 100 * r.failures / r.n,
         } }))}
         series={OUTCOME_SERIES}
       />
       <ShowData rows={rows} columns={[
         { label: "Group", value: (r) => r.group },
         { label: "Companies", value: (r) => fmtInt(r.n), numeric: true },
-        { label: "Acquired", value: (r) => fmtInt(r.successes), numeric: true },
+        { label: "Acquired or public", value: (r) => fmtInt(r.successes), numeric: true },
         { label: "Active", value: (r) => fmtInt(r.active), numeric: true },
         { label: "Inactive", value: (r) => fmtInt(r.failures), numeric: true },
-        { label: "Public", value: (r) => fmtInt(r.public), numeric: true },
         { label: "Success share", value: (r) => pct(r.rate), numeric: true },
         ...(adjusted ? [{ label: "Age-adjusted share", value: (r: NotebookOutcome) => pct(r.adjusted_rate), numeric: true }] : []),
       ]} />
@@ -40,7 +39,7 @@ export function OutcomeAnalysis({ filters }: { filters: Params }) {
   return <div className={loading ? "is-stale" : undefined}>
     <p className="caption">
       Detailed comparisons: {fmtInt(data.companies)} cleaned companies; {fmtInt(data.mature_companies)} in mature cohorts (batch ≤ 2021).
-      Snapshot: 7 May 2026. Success means acquired; public companies are separate, not valuation or returns.
+      Snapshot: 7 May 2026. Success means acquired or public, not valuation or returns.
       Current size and location may reflect outcomes. Rates describe this dataset, not all startups;
       company counts and minimum group sizes provide context. These panels use a fixed five-year maturity cutoff,
       independent of the comparison controls above; sidebar filters still apply.

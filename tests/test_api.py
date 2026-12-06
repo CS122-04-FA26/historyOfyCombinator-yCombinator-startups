@@ -27,7 +27,7 @@ def test_meta():
 def test_summary_unfiltered():
     s = get("/api/summary")
     assert s["companies"] == 5883
-    assert s["pct_successful"] == 13.2
+    assert s["pct_successful"] == 13.6
     assert round(s["pct_failed"]) == 18
     assert s["hiring"] == 1458
 
@@ -35,7 +35,7 @@ def test_summary_unfiltered():
 def test_summary_filters():
     s = get("/api/summary", industry="Fintech")
     assert s["companies"] == 622
-    assert s["pct_successful"] == 12.5
+    assert s["pct_successful"] == 12.9
 
     several = get("/api/summary", industry=["Fintech", "Healthcare"])
     assert several["companies"] == 622 + get("/api/summary", industry="Healthcare")["companies"]
@@ -47,18 +47,18 @@ def test_summary_filters():
     assert us["companies"] + abroad["companies"] == 5883
 
 
-def test_success_definition_is_acquired_across_endpoints():
+def test_success_definition_is_acquired_or_public_across_endpoints():
     for params in [{}, {'industry': 'Fintech'}, {'year_min': 2015}, {'region': 'Outside US'}]:
         summary = get('/api/summary', **params)
-        acquisitions = get('/api/acquisitions', **params)
+        success = get('/api/success', **params)
         stats = get('/api/notebook', **params)
         trends = get('/api/trends', **params)
-        assert summary['pct_successful'] == acquisitions['rate']
-        assert sum(r['successes'] for r in stats['age']) == acquisitions['acquired']
-        assert sum(r['successful'] for r in trends['outcomes_by_year']) == acquisitions['acquired']
+        assert summary['pct_successful'] == success['rate']
+        assert sum(r['successes'] for r in stats['age']) == success['successful']
+        assert sum(r['successful'] for r in trends['outcomes_by_year']) == success['successful']
         for row in stats['age']:
-            assert row['successes'] + row['active'] + row['failures'] + row['public'] == row['n']
-    assert sum(r['public'] for r in get('/api/notebook')['age']) == 23
+            assert row['successes'] + row['active'] + row['failures'] == row['n']
+    assert get('/api/acquisitions') == get('/api/success')  # legacy URL alias
 
 
 def test_summary_empty():
@@ -96,10 +96,10 @@ def test_outcomes_by_industry():
     rows = {r["group"]: r for r in o["rows"]}
     assert len(rows) == 8
     assert o["rows"][0]["group"] == "B2B"
-    assert (rows["B2B"]["successful"], rows["B2B"]["n"]) == (25.0, 1366)
+    assert (rows["B2B"]["successful"], rows["B2B"]["n"]) == (25.5, 1366)
     assert rows["Consumer"]["failed"] == 44.5
-    assert rows["Healthcare"]["successful"] == 11.5
-    assert all(abs(sum(r[k] for k in ['successful', 'surviving', 'failed', 'public']) - 100) < 0.3 for r in o['rows'])
+    assert rows["Healthcare"]["successful"] == 12.6
+    assert all(abs(sum(r[k] for k in ['successful', 'surviving', 'failed']) - 100) < 0.3 for r in o['rows'])
 
 
 def test_outcomes_boolean_dimension_reads_yes_no():
@@ -125,44 +125,44 @@ def test_outcomes_unknown_dimension():
     assert client.get("/api/outcomes", params={"dimension": "nope"}).status_code == 422
 
 
-def test_acquisitions_report():
-    result = get("/api/acquisitions")
-    assert (result["companies"], result["acquired"], result["rate"]) == (5883, 778, 13.2)
-    assert (result["mature_companies"], result["mature_acquired"], result["mature_rate"]) == (3203, 669, 20.9)
-    assert [r["acquired"] for r in result["age"]] == [109, 314, 238, 117]
+def test_success_report():
+    result = get("/api/success")
+    assert (result["companies"], result["successful"], result["rate"]) == (5883, 801, 13.6)
+    assert (result["mature_companies"], result["mature_successful"], result["mature_rate"]) == (3203, 692, 21.6)
+    assert [r["successful"] for r in result["age"]] == [109, 318, 253, 121]
     industries = {r["group"]: r for r in result["industry"]}
-    assert industries["B2B"] == {"group": "B2B", "n": 1366, "acquired": 342, "rate": 25.0, "adjusted_rate": 24.9}
-    assert industries["Healthcare"]["adjusted_rate"] == 16.1
+    assert industries["B2B"] == {"group": "B2B", "n": 1366, "successful": 349, "rate": 25.5, "adjusted_rate": 25.4}
+    assert industries["Healthcare"]["adjusted_rate"] == 17.4
     assert industries["Industrials"]["adjusted_rate"] is None
     countries = {r["group"]: r for r in result["country"]}
-    assert countries["USA"]["acquired"] == 549
-    assert countries["USA"]["rate"] == 23.8
+    assert countries["USA"]["successful"] == 570
+    assert countries["USA"]["rate"] == 24.7
     assert sum(r["n"] for r in result["country"]) + result["unknown_country"] + result["small_country_companies"] == 3203
     assert sum(r["n"] for r in result["team_size"]) + result["unknown_team_size"] == 3203
     assert result["team_size"][2]["rate"] == 25.5
 
 
-def test_acquisitions_filters_and_empty():
-    result = get("/api/acquisitions", industry="B2B", year_max=2021)
-    assert (result["companies"], result["acquired"]) == (1366, 342)
+def test_success_filters_and_empty():
+    result = get("/api/success", industry="B2B", year_max=2021)
+    assert (result["companies"], result["successful"]) == (1366, 349)
     assert result["industry"][0]["adjusted_rate"] == result["rate"]
-    abroad = get("/api/acquisitions", region="Outside US")
-    us = get("/api/acquisitions", region="United States")
-    assert abroad["acquired"] + us["acquired"] == 778
-    empty = get("/api/acquisitions", year_min=2030)
+    abroad = get("/api/success", region="Outside US")
+    us = get("/api/success", region="United States")
+    assert abroad["successful"] + us["successful"] == 801
+    empty = get("/api/success", year_min=2030)
     assert empty["companies"] == 0
     assert empty["rate"] is None and empty["mature_rate"] is None
     assert all(empty[key] == [] for key in ["age", "industry", "country", "team_size"])
-    young = get("/api/acquisitions", year_min=2025)
+    young = get("/api/success", year_min=2025)
     assert young["companies"] > 0 and young["mature_companies"] == 0
     assert young["industry"] == []
     # A filtered call must not mutate the cached data used by other requests.
-    assert get("/api/acquisitions")["acquired"] == 778
+    assert get("/api/success")["successful"] == 801
 
 
-def test_acquisition_definition_and_size_boundaries():
+def test_success_definition_and_size_boundaries():
     import pandas as pd
-    from src.acquisition_stats import acquisition_results
+    from src.success_stats import success_results
 
     frame = pd.DataFrame({
         "id": [1, 2, 3, 4], "industry": ["B2B"] * 4,
@@ -171,22 +171,21 @@ def test_acquisition_definition_and_size_boundaries():
         "batch": ["Winter 2010"] * 4, "batch_year": [2010] * 4,
         "country": ["USA", "USA", None, ""], "team_size": [500, 501, None, 0],
     })
-    result = acquisition_results(frame)
-    assert result["acquired"] == 1 and result["rate"] == 25.0
+    result = success_results(frame)
+    assert result["successful"] == 2 and result["rate"] == 50.0
     assert result["unknown_country"] == 2
     assert result["unknown_team_size"] == 2
     assert [r["group"] for r in result["team_size"]] == ["101–500", "500+"]
-    assert "acquired" not in frame.columns
+    assert "success" not in frame.columns
 
 
 def test_trends():
     t = get("/api/trends")
     years = [y["year"] for y in t["outcomes_by_year"]]
     assert years == sorted(years) and years[0] == 2005 and years[-1] == 2026
-    assert sum(y["successful"] + y["surviving"] + y["failed"] + y["public"] for y in t["outcomes_by_year"]) == 5883
+    assert sum(y["successful"] + y["surviving"] + y["failed"] for y in t["outcomes_by_year"]) == 5883
 
-    assert sum(y['successful'] for y in t['outcomes_by_year']) == 778
-    assert sum(y['public'] for y in t['outcomes_by_year']) == 23
+    assert sum(y['successful'] for y in t['outcomes_by_year']) == 801
     for row in t["industry_share"]:
         assert abs(sum(row["shares"].values()) - 100) < 0.5
 

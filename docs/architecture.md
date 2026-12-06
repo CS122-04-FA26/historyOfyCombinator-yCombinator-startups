@@ -15,7 +15,7 @@ for setup and run commands. There is no Streamlit app or static JSON export step
 3. `clean_companies` normalizes IDs/grouping labels and outcomes, rejects missing
    required fields and invalid/inconsistent batches, and keeps one row per ID.
    It returns a copy and never modifies the source database. The notebook, dashboard
-   loader, acquisition metrics, and notebook metrics all use this function.
+   loader, success metrics, and notebook metrics all use this function.
 4. `load_companies` adds derived columns. FastAPI caches this dataset in memory;
    restart the server after replacing local data. Sidebar filters select subsets
    before endpoint-specific aggregations.
@@ -25,21 +25,22 @@ for setup and run commands. There is no Streamlit app or static JSON export step
 ## Statistics and definitions
 
 `src/analysis.py` shares population preparation, age standardization, and missing-data
-coverage between the acquisition detail and four-category outcome analyses.
+coverage between the success detail and three-category outcome analyses.
 
 - `/api/meta`, `/api/summary`, `/api/companies`: metadata, headline counts, explorer.
-- `/api/outcomes`, `/api/trends`: acquired, active, inactive, and public outcomes and yearly trends.
+- `/api/outcomes`, `/api/trends`: acquired-or-public success, active, and inactive outcomes and yearly trends.
 - `/api/notebook`: `src/notebook_stats.py` computes age, age-adjusted industry,
   geography, current team size, active-company hiring, and AI metrics.
-- `/api/acquisitions`: `src/acquisition_stats.py` counts **acquired only** as success.
+- `/api/success`: `src/success_stats.py` computes acquired-or-public success detail.
+  `/api/acquisitions` remains a legacy URL alias with the same response.
 - `/api/tags`: `src/tag_stats.py` counts trimmed tags per company after merging
   `AI` into `Artificial Intelligence`. `src/yc_data.py::normalize_tags` provides the
   same per-company deduplication to the loader and notebook metrics.
 
-All success metrics count **acquired only**. The source's combined acquired/public
-outcome is reclassified using company status in `clean_companies`. Public companies
-remain a separate category and stay in denominators; API `successful` fields mean
-acquired, while `public` fields account for public companies. Keep labels and tests aligned. Mature cohorts are at least five calendar years past their YC
+All success metrics count **acquired or public**. `clean_companies` maps company
+status to three disjoint outcomes: Successful (Acquired/Public), Surviving (Active),
+and Failed (Inactive). API `successful` fields include acquired and public companies;
+public companies are not counted again in a separate chart segment. Keep labels and tests aligned. Mature cohorts are at least five calendar years past their YC
 batch at the fixed snapshot year. Current headcount, location, tags, and hiring
 flags are descriptive measurements, not validated pre-outcome predictors.
 

@@ -1,8 +1,8 @@
 # History of Y Combinator
 
 **Research question:** What factors are indicators/predictors of a successful startup?
-Success means **acquired** throughout the report, notebook, dashboard, and API.
-Public companies are reported separately and never counted as acquired successes.
+Success means **acquired or public** throughout the notebook, dashboard, and API.
+Active companies remain unresolved; inactive companies are failures.
 These are descriptive associations, not validated predictions or causal effects.
 
 CS122 project · Tiffany Tran and Abhiram Segu
@@ -55,7 +55,7 @@ to port 8123; interactive API documentation is at **http://127.0.0.1:8123/docs**
 | Tab | Content | Direct URL fragment |
 | --- | --- | --- |
 | Success factors | Interactive outcome comparisons; age, age-adjusted industry, country, and team-size analysis | `#who-makes-it` |
-| Acquisition detail | Focused acquisition-rate comparisons by age, industry, country, and team size | `#acquisition-results` |
+| Success detail | Acquired-or-public success rates by age, industry, country, and team size | `#success-detail` |
 | Trends over time | Cohort outcomes, top-company shares, and industry mix | `#the-long-view` |
 | AI & tags | AI concentration, selectable-tag trends, optional heatmap, and cohort/all-time rankings | `#tags` |
 | Company explorer | Searchable, paginated companies, recruiting filters, and hiring by team size | `#help-wanted` |
@@ -75,11 +75,10 @@ records and 31 columns. Cleaning leaves 5,883 companies, excluding YC's own entr
 - `src/yc_data.py::clean_companies` is shared by the notebook and dashboard. It
   normalizes IDs/labels and outcomes, rejects missing required fields and invalid
   or inconsistent batches, and deduplicates company IDs. Source files are unchanged.
-- **Success** always means `Acquired`; **failure** means `Inactive`. Active companies
-  remain unresolved, and `Public` is a separate outcome. All four categories remain
-  in group denominators. The source's acquired-or-public `Successful` label is
-  reclassified using company status before analysis; source files are unchanged.
-  API fields named `successful` and `pct_successful` now refer to acquisition only.
+- **Success** means `Acquired` or `Public`; **failure** means `Inactive`. Active
+  companies remain unresolved. All companies remain in group denominators, and
+  each company belongs to exactly one of the three outcome categories. API fields
+  named `successful` and `pct_successful` include both acquired and public companies.
 - **Mature** means at least five calendar years since the YC batch at the snapshot,
   not years since founding. Report industry comparisons require 50 mature companies;
   countries require 40. Industry age standardization uses the filtered mature
@@ -133,8 +132,8 @@ notebook's final cells additionally verify API parity when the whole notebook ru
 | `setup/download_data.py`, `setup/load_db.py` | Download the pinned CSV; load SQLite |
 | `src/yc_data.py` | Loading, shared cleaning, tag normalization, derived columns, constants |
 | `src/analysis.py` | Shared report populations, age adjustment, missing-data coverage |
-| `src/acquisition_stats.py` | Acquisition-only statistics |
-| `src/notebook_stats.py` | Four-category outcome, hiring, and AI statistics |
+| `src/success_stats.py` | Acquired-or-public success detail statistics |
+| `src/notebook_stats.py` | Outcome, hiring, and AI statistics |
 | `src/tag_stats.py` | Normalized tag counts and cohort distributions |
 | `api/index.py` | FastAPI routes, global filters, response models, cached data |
 | `web/src/api.ts` | Typed API contracts, request hooks, formatting |
@@ -158,13 +157,17 @@ See `/docs` for response schemas, defaults, and parameter limits.
 | `/api/companies` | Explorer; `q`, `hiring`, `remote`, repeatable `team_size`, `sort`, `offset`, `limit` |
 | `/api/outcomes` | Interactive comparisons; `dimension`, `min_age`, `min_n` |
 | `/api/trends` | Yearly outcomes, industry/AI shares, top-company shares |
-| `/api/acquisitions` | Acquisition-only report statistics |
+| `/api/success` | Acquired-or-public success detail statistics |
 | `/api/notebook` | Notebook-backed outcome, hiring, and AI statistics |
 | `/api/tags` | Full tag distributions; `grouping=year`, `era`, or `batch` |
 
 When changing statistical definitions, update the shared Python modules, notebook
 explanations/results, frontend labels/contracts, and regression tests together.
 Keep `web/src/api.ts` aligned with `api/index.py` response models.
+The old `#acquisition-results` link redirects to Success detail; `/api/acquisitions`
+is a legacy alias of `/api/success` and returns the same `successful` fields.
+Exported Markdown/Word reports in `docs/` are snapshots, not live outputs; regenerate
+and review them after changing definitions or notebook results.
 
 ## Deploy and troubleshoot
 

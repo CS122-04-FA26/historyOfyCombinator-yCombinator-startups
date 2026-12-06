@@ -6,13 +6,13 @@ import { StatStrip } from "./components/StatStrip";
 import { HelpWanted } from "./views/HelpWanted";
 import { LongView } from "./views/LongView";
 import { WhoMakesIt } from "./views/WhoMakesIt";
-import { AcquisitionResults } from "./views/AcquisitionResults";
+import { SuccessResults } from "./views/SuccessResults";
 import { Tags } from "./views/Tags";
 import { AiAnalysis } from "./components/PortfolioAnalysis";
 
 const TABS = [
   { id: "who-makes-it", label: "Success factors" },
-  { id: "acquisition-results", label: "Acquisition detail" },
+  { id: "success-detail", label: "Success detail" },
   { id: "the-long-view", label: "Trends over time" },
   { id: "tags", label: "AI & tags" },
   { id: "help-wanted", label: "Company explorer" },
@@ -20,6 +20,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 const tabFromHash = (): TabId => {
+  if (window.location.hash === "#acquisition-results") return "success-detail";
   return TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? TABS[0].id;
 };
 
@@ -76,7 +77,7 @@ function Almanac({ meta }: { meta: Meta }) {
         <StatStrip
           stats={[
             { label: "Companies in view", value: summary ? fmtInt(summary.companies) : "…" },
-            { label: "Acquired", value: summary ? fmtPct(summary.pct_successful) : "…", accent: true },
+            { label: "Acquired or public", value: summary ? fmtPct(summary.pct_successful) : "…", accent: true },
             { label: "Shut down", value: summary ? fmtPct(summary.pct_failed) : "…" },
             { label: "Hiring now", value: summary ? fmtInt(summary.hiring) : "…" },
           ]}
@@ -104,7 +105,7 @@ function Almanac({ meta }: { meta: Meta }) {
           {tab === "who-makes-it" && <WhoMakesIt filters={params} dimensions={meta.dimensions} />}
           {tab === "the-long-view" && <LongView filters={params} />}
           {tab === "tags" && <><AiAnalysis filters={params} /><Tags filters={params} /></>}
-          {tab === "acquisition-results" && <AcquisitionResults filters={params} />}
+          {tab === "success-detail" && <SuccessResults filters={params} />}
         </div>
       </main>
     </div>

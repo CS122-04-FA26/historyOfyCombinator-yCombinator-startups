@@ -13,7 +13,7 @@ export function LongView({ filters }: { filters: Params }) {
 
   const columns: ColumnDatum[] = data.outcomes_by_year.map((y) => ({
     x: y.year,
-    values: { Successful: y.successful, Surviving: y.surviving, Failed: y.failed, Public: y.public },
+    values: { Successful: y.successful, Surviving: y.surviving, Failed: y.failed },
   }));
 
   const groups = Object.keys(INDUSTRY_COLORS).filter((g) => data.industry_share.some((y) => (y.shares[g] ?? 0) > 0));

@@ -7958,55 +7958,55 @@ _Top-company designation at the 2026 snapshot._
 
 _Top-company designation at the 2026 snapshot._
 
-## 14. Acquisition share by age
+## 14. Acquired/public success by age
 
-| group | n | acquired | rate | adjusted_rate |
+| age_band | acquired/public success | active | failures | public | companies |
 |---|---|---|---|---|
-| 0–4 years | 2680 | 109 | 4.1 | — |
-| 5–9 years | 2053 | 314 | 15.3 | — |
-| 10–14 years | 838 | 238 | 28.4 | — |
-| 15+ years | 312 | 117 | 37.5 | — |
+| 0–4 years | 109 (4.1%) | 2405 (89.7%) | 166 (6.2%) | 0 (0.0%) | 2680 |
+| 5–9 years | 314 (15.3%) | 1295 (63.1%) | 440 (21.4%) | 4 (0.2%) | 2053 |
+| 10–14 years | 238 (28.4%) | 301 (35.9%) | 284 (33.9%) | 15 (1.8%) | 838 |
+| 15+ years | 117 (37.5%) | 48 (15.4%) | 143 (45.8%) | 4 (1.3%) | 312 |
 
-_Success = acquired only; public companies remain in the denominator._
+_Success = acquired or public._
 
-## 14. Acquisition share by industry
+## Acquired/public success by industry
 
-| group | n | acquired | rate | adjusted_rate |
+| industry | acquired/public success | active | failures | public | companies | age-adjusted success % |
 |---|---|---|---|---|
-| B2B | 1366 | 342 | 25.0 | 24.9 |
-| Real Estate and Construction | 92 | 22 | 23.9 | 24.2 |
-| Consumer | 658 | 144 | 21.9 | 19.3 |
-| Education | 93 | 18 | 19.4 | 20.4 |
-| Fintech | 345 | 66 | 19.1 | 21.7 |
-| Industrials | 190 | 24 | 12.6 | — |
-| Healthcare | 419 | 48 | 11.5 | 16.1 |
+| B2B | 342 (25.0%) | 689 (50.4%) | 328 (24.0%) | 7 (0.5%) | 1366 | 24.9 |
+| Real Estate and Construction | 22 (23.9%) | 40 (43.5%) | 29 (31.5%) | 1 (1.1%) | 92 | 24.2 |
+| Fintech | 66 (19.1%) | 214 (62.0%) | 63 (18.3%) | 2 (0.6%) | 345 | 21.7 |
+| Education | 18 (19.4%) | 58 (62.4%) | 17 (18.3%) | 0 (0.0%) | 93 | 20.4 |
+| Consumer | 144 (21.9%) | 217 (33.0%) | 293 (44.5%) | 4 (0.6%) | 658 | 19.3 |
+| Healthcare | 48 (11.5%) | 281 (67.1%) | 85 (20.3%) | 5 (1.2%) | 419 | 16.1 |
+| Industrials | 24 (12.6%) | 115 (60.5%) | 47 (24.7%) | 4 (2.1%) | 190 | — |
 
-_Success = acquired only; public companies remain in the denominator._
+_Success = acquired or public._
 
-## 14. Acquisition share by country
+## Acquired/public success by country
 
-| group | n | acquired | rate | adjusted_rate |
+| country | acquired/public success | active | failures | public | companies |
 |---|---|---|---|---|
-| USA | 2306 | 549 | 23.8 | — |
-| Canada | 103 | 24 | 23.3 | — |
-| United Kingdom | 92 | 13 | 14.1 | — |
-| Mexico | 61 | 7 | 11.5 | — |
-| India | 140 | 15 | 10.7 | — |
+| USA | 549 (23.8%) | 1070 (46.4%) | 666 (28.9%) | 21 (0.9%) | 2306 |
+| Canada | 24 (23.3%) | 61 (59.2%) | 18 (17.5%) | 0 (0.0%) | 103 |
+| United Kingdom | 13 (14.1%) | 63 (68.5%) | 16 (17.4%) | 0 (0.0%) | 92 |
+| Mexico | 7 (11.5%) | 40 (65.6%) | 14 (23.0%) | 0 (0.0%) | 61 |
+| India | 15 (10.7%) | 94 (67.1%) | 29 (20.7%) | 2 (1.4%) | 140 |
 
-_Success = acquired only; public companies remain in the denominator._
+_Success = acquired or public._
 
-## 14. Acquisition share by team size
+## Acquired/public success by team size
 
-| group | n | acquired | rate | adjusted_rate |
+| size_group | acquired/public success | active | failures | public | companies |
 |---|---|---|---|---|
-| 1–5 | 966 | 197 | 20.4 | — |
-| 6–10 | 419 | 87 | 20.8 | — |
-| 11–25 | 648 | 165 | 25.5 | — |
-| 26–100 | 673 | 134 | 19.9 | — |
-| 101–500 | 266 | 44 | 16.5 | — |
-| 500+ | 75 | 11 | 14.7 | — |
+| 1–5 | 197 (20.4%) | 268 (27.7%) | 500 (51.8%) | 1 (0.1%) | 966 |
+| 6–10 | 87 (20.8%) | 237 (56.6%) | 95 (22.7%) | 0 (0.0%) | 419 |
+| 11–25 | 165 (25.5%) | 359 (55.4%) | 124 (19.1%) | 0 (0.0%) | 648 |
+| 26–100 | 134 (19.9%) | 481 (71.5%) | 54 (8.0%) | 4 (0.6%) | 673 |
+| 101–500 | 44 (16.5%) | 208 (78.2%) | 9 (3.4%) | 5 (1.9%) | 266 |
+| 500+ | 11 (14.7%) | 51 (68.0%) | 0 (0.0%) | 13 (17.3%) | 75 |
 
-_Success = acquired only; public companies remain in the denominator._
+_Success = acquired or public._
 
 ## 15. Yearly company outcomes — dashboard long view
 
@@ -8062,26 +8062,26 @@ _Success = acquired only; public companies remain in the denominator._
 | 2025.0 | 65.9 | 7.3 | 7.0 | 5.4 | 14.4 |
 | 2026.0 | 65.1 | 6.0 | 7.2 | 7.8 | 14.0 |
 
-## 17. Acquisitions and failures by YC batch year
+## 17. Acquired/public success and failures by YC batch year
 
-| batch_year | Companies | Acquired | Failed | Active | Public | Acquisition % | Failure % |
+| batch_year | Companies | Acquired/public success | Failed | Active | Public | Success % | Failure % |
 |---|---|---|---|---|---|---|---|
 | 2005.0 | 9.0 | 6.0 | 3.0 | 0.0 | 0.0 | 66.7 | 33.3 |
 | 2006.0 | 18.0 | 6.0 | 11.0 | 1.0 | 0.0 | 33.3 | 61.1 |
-| 2007.0 | 32.0 | 12.0 | 16.0 | 3.0 | 1.0 | 37.5 | 50.0 |
+| 2007.0 | 32.0 | 13.0 | 16.0 | 3.0 | 1.0 | 40.6 | 50.0 |
 | 2008.0 | 43.0 | 9.0 | 31.0 | 3.0 | 0.0 | 20.9 | 72.1 |
-| 2009.0 | 42.0 | 12.0 | 21.0 | 8.0 | 1.0 | 28.6 | 50.0 |
-| 2010.0 | 63.0 | 30.0 | 24.0 | 7.0 | 2.0 | 47.6 | 38.1 |
+| 2009.0 | 42.0 | 13.0 | 21.0 | 8.0 | 1.0 | 31.0 | 50.0 |
+| 2010.0 | 63.0 | 32.0 | 24.0 | 7.0 | 2.0 | 50.8 | 38.1 |
 | 2011.0 | 105.0 | 42.0 | 37.0 | 26.0 | 0.0 | 40.0 | 35.2 |
-| 2012.0 | 149.0 | 45.0 | 65.0 | 35.0 | 4.0 | 30.2 | 43.6 |
-| 2013.0 | 98.0 | 33.0 | 36.0 | 28.0 | 1.0 | 33.7 | 36.7 |
-| 2014.0 | 152.0 | 52.0 | 45.0 | 51.0 | 4.0 | 34.2 | 29.6 |
-| 2015.0 | 215.0 | 62.0 | 63.0 | 86.0 | 4.0 | 28.8 | 29.3 |
-| 2016.0 | 224.0 | 46.0 | 75.0 | 101.0 | 2.0 | 20.5 | 33.5 |
-| 2017.0 | 241.0 | 61.0 | 68.0 | 111.0 | 1.0 | 25.3 | 28.2 |
-| 2018.0 | 277.0 | 49.0 | 67.0 | 159.0 | 2.0 | 17.7 | 24.2 |
+| 2012.0 | 149.0 | 49.0 | 65.0 | 35.0 | 4.0 | 32.9 | 43.6 |
+| 2013.0 | 98.0 | 34.0 | 36.0 | 28.0 | 1.0 | 34.7 | 36.7 |
+| 2014.0 | 152.0 | 56.0 | 45.0 | 51.0 | 4.0 | 36.8 | 29.6 |
+| 2015.0 | 215.0 | 66.0 | 63.0 | 86.0 | 4.0 | 30.7 | 29.3 |
+| 2016.0 | 224.0 | 48.0 | 75.0 | 101.0 | 2.0 | 21.4 | 33.5 |
+| 2017.0 | 241.0 | 62.0 | 68.0 | 111.0 | 1.0 | 25.7 | 28.2 |
+| 2018.0 | 277.0 | 51.0 | 67.0 | 159.0 | 2.0 | 18.4 | 24.2 |
 | 2019.0 | 371.0 | 55.0 | 86.0 | 230.0 | 0.0 | 14.8 | 23.2 |
-| 2020.0 | 437.0 | 70.0 | 100.0 | 266.0 | 1.0 | 16.0 | 22.9 |
+| 2020.0 | 437.0 | 71.0 | 100.0 | 266.0 | 1.0 | 16.2 | 22.9 |
 | 2021.0 | 727.0 | 79.0 | 119.0 | 529.0 | 0.0 | 10.9 | 16.4 |
 | 2022.0 | 633.0 | 47.0 | 77.0 | 509.0 | 0.0 | 7.4 | 12.2 |
 | 2023.0 | 495.0 | 42.0 | 53.0 | 400.0 | 0.0 | 8.5 | 10.7 |
@@ -8089,7 +8089,7 @@ _Success = acquired only; public companies remain in the denominator._
 | 2025.0 | 627.0 | 5.0 | 6.0 | 616.0 | 0.0 | 0.8 | 1.0 |
 | 2026.0 | 335.0 | 0.0 | 1.0 | 334.0 | 0.0 | 0.0 | 0.3 |
 
-_Grouped by YC batch year, not acquisition or closure year; snapshot: 7 May 2026._
+_Success = acquired or public. Grouped by YC batch year, not acquisition or closure year; snapshot: 7 May 2026._
 
 ## 18a. Tag prevalence across years — fixed top-20 vocabulary
 

@@ -12,7 +12,6 @@ const OUTCOME_COLORS = {
   Successful: VERMILION,
   Surviving: TEAL,
   Failed: PRUSSIAN,
-  Public: PLUM,
 };
 
 export const OUTCOME_SERIES = OUTCOMES.map((key) => ({ key, label: OUTCOME_LABELS[key], color: OUTCOME_COLORS[key] }));

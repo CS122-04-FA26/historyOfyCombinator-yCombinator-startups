@@ -6,7 +6,7 @@ import { Section, Select, Slider } from "../components/controls";
 import { OUTCOME_SERIES } from "../theme";
 import { OutcomeAnalysis } from "../components/PortfolioAnalysis";
 
-const pctOf = (r: OutcomeRow) => ({ Successful: r.successful, Surviving: r.surviving, Failed: r.failed, Public: r.public });
+const pctOf = (r: OutcomeRow) => ({ Successful: r.successful, Surviving: r.surviving, Failed: r.failed });
 
 export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimensions: Dimension[] }) {
   const [dimLabel, setDimLabel] = useState(dimensions[0].label);
@@ -22,7 +22,7 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
     <section>
       <Section kicker="Outcomes" title="Which features are associated with success?">
         <p className="lede">
-          Success means acquired. Compare acquired, active, inactive, and public shares across company features.
+          Success means acquired or public. Compare successful, active, and inactive shares across company features.
           Cohort age matters: these are associations, not causal predictors or investment returns.
         </p>
       </Section>
@@ -42,7 +42,7 @@ export function WhoMakesIt({ filters, dimensions }: { filters: Params; dimension
         <div className={loading ? "is-stale" : undefined}>
           <p className="caption">
             {fmtInt(data.companies)} companies from batches {data.newest_batch_year} and earlier · {data.rows.length}{" "}
-            {data.rows.length === 1 ? "group" : "groups"} shown, sorted by % acquired
+            {data.rows.length === 1 ? "group" : "groups"} shown, sorted by % acquired or public
           </p>
           {data.rows.length === 0 ? (
             <p className="empty">No groups match. Lower the minimum age or group size.</p>
